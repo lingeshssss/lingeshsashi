@@ -1046,16 +1046,8 @@ h2 {
   column-gap: var(--gutter);
   align-items: end;
 }
-.car-figure {
-  grid-column: 1 / span 8;
-}
-.car-figure figcaption {
-  margin-top: var(--s-3);
-  font-size: var(--t-small);
-  color: var(--text-2);
-}
 .car-story-copy {
-  grid-column: 10 / -1;
+  grid-column: 4 / span 6;
   display: grid;
   gap: var(--s-5);
 }
@@ -1069,103 +1061,6 @@ h2 {
   letter-spacing: -0.02em;
 }
 .car-story-copy > p:not(.car-favorite) {
-  color: var(--text-2);
-}
-
-/* Car line drawing, as a monochrome technical figure. */
-.car-drawing {
-  padding: clamp(16px, 4vw, 48px);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.car-drawing svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.car-drawing :is(path, ellipse, circle) {
-  fill: none;
-  stroke: var(--text);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-.car-drawing .w-main {
-  stroke-width: 1.4;
-}
-.car-drawing .w-secondary {
-  stroke-width: 1;
-  stroke: var(--text-2);
-}
-.car-drawing .w-detail {
-  stroke-width: 0.75;
-  stroke: var(--text-2);
-}
-.car-drawing .w-accent {
-  stroke-width: 1.6;
-}
-.car-drawing .wheel-bounds {
-  stroke: none;
-}
-
-/* The sketchbook: numbered side-profile plates. */
-.garage {
-  margin-top: var(--s-9);
-}
-.garage-head {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  row-gap: var(--s-4);
-  align-items: baseline;
-  padding-top: var(--s-4);
-  margin-bottom: var(--s-7);
-  border-top: 1px solid var(--line);
-}
-.garage-head .section-marker {
-  grid-column: 1 / span 3;
-}
-.garage-head h3 {
-  grid-column: 4 / span 8;
-  font-size: clamp(24px, 2.4vw, 34px);
-  line-height: 1.1;
-  letter-spacing: var(--track-tight);
-}
-.garage-intro {
-  grid-column: 4 / span 6;
-  color: var(--text-2);
-}
-.garage-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-7) var(--gutter);
-}
-.garage-study .car-drawing {
-  padding: clamp(12px, 2vw, 24px);
-}
-.garage-study figcaption {
-  display: grid;
-  gap: 2px;
-  margin-top: var(--s-3);
-}
-.garage-study h3 {
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-.garage-study p {
-  font-size: var(--t-small);
-  color: var(--text-2);
-}
-.garage-note {
-  max-width: 70ch;
-  margin-top: var(--s-7);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
-  font-size: 12px;
   color: var(--text-2);
 }
 
@@ -1893,17 +1788,6 @@ h2 {
   .project-figure .project-visual {
     overflow: hidden;
   }
-  /* Line drawings trace themselves in. */
-  [data-reveal="line"] :is(path, ellipse, circle) {
-    transition: stroke-dashoffset var(--dur-draw) var(--ease);
-  }
-  .motion-ready [data-reveal="line"]:not([data-revealed]) {
-    transform: none;
-    opacity: 1;
-  }
-  .motion-ready [data-reveal="line"]:not([data-revealed]) :is(path, ellipse, circle) {
-    stroke-dashoffset: 1;
-  }
   /* Keyboard focus inside an unrevealed block reveals it at once. */
   .motion-ready [data-reveal]:focus-within,
   .motion-ready [data-reveal-stagger]:focus-within > * {
@@ -2091,20 +1975,8 @@ h2 {
     justify-self: start;
     margin-top: var(--s-3);
   }
-  .car-figure,
   .car-story-copy {
     grid-column: 1 / -1;
-  }
-  .garage-head .section-marker,
-  .garage-head h3,
-  .garage-intro {
-    grid-column: 1 / -1;
-  }
-  .garage-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .car-story-copy {
-    margin-top: var(--s-6);
   }
   .music-artist,
   .album-index,
@@ -2236,9 +2108,6 @@ h2 {
   .album-covers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .garage-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .index-list li {
     grid-template-columns: 32px 1fr;
   }
@@ -2289,7 +2158,6 @@ h2 {
   .print-control,
   .resume-actions,
   .page-intro,
-  .car-drawing,
   .connect {
     display: none !important;
   }

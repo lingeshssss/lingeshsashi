@@ -363,6 +363,30 @@ export const music = {
         coverAlt:
           "Certified Lover Boy cover: a grid of twelve pregnant-woman emoji in different colors",
       },
+      {
+        title: "Honestly, Nevermind",
+        credit: "Drake",
+        year: "2022",
+        cover: "/albums/honestly-nevermind.jpg",
+        coverAlt:
+          "Honestly, Nevermind cover: the title in dripping, iridescent chrome lettering on black",
+      },
+      {
+        title: "What a Time to Be Alive",
+        credit: "Drake & Future",
+        year: "2015",
+        cover: "/albums/what-a-time-to-be-alive.jpg",
+        coverAlt:
+          "What a Time to Be Alive cover: a close-up pile of clear cut diamonds",
+      },
+      {
+        title: "Dark Lane Demo Tapes",
+        credit: "Drake",
+        year: "2020",
+        cover: "/albums/dark-lane-demo-tapes.jpg",
+        coverAlt:
+          "Dark Lane Demo Tapes cover: Drake's eyes visible through a black ski mask in a dark, green-tinged room",
+      },
     ] as Album[],
   },
   production: {
