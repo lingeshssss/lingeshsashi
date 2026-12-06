@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/projects",
     "/experience",
+    "/photography",
     "/resume",
     "/contact",
     ...projects.map((p) => `/projects/${p.slug}`),

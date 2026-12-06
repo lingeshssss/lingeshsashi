@@ -27,7 +27,6 @@ export function Waveform() {
           y={60 - h * 60}
           width="3"
           height={h * 60}
-          rx="1.5"
           style={step(i)}
         />
       ))}
@@ -90,7 +89,6 @@ export function AlbumIndex({ albums }: { albums: Album[] }) {
     </ol>
   );
 }
-// Each cover sits in front of a CSS record that slides out once revealed.
 export function AlbumCovers({ albums }: { albums: Album[] }) {
   return (
     <ol className="album-covers" data-reveal-stagger>
@@ -98,7 +96,6 @@ export function AlbumCovers({ albums }: { albums: Album[] }) {
         <li key={album.title} style={step(i)}>
           <figure>
             <div className="cover-art">
-              <span className="cover-record" aria-hidden="true" />
               <Image
                 src={album.cover}
                 alt={album.coverAlt}

@@ -1,6 +1,6 @@
 # Lingesh Sashi Kumar — portfolio
 
-A personal portfolio built with Next.js App Router, TypeScript, and Tailwind CSS. Six main pages, CampusOS and MarketPilot AI detail pages, custom 404, generated social image, and light/dark themes. Portfolio content is statically rendered; there is no contact backend or database.
+A personal portfolio built with Next.js App Router, TypeScript, and Tailwind CSS. Seven main pages (including Photography), CampusOS and MarketPilot AI detail pages, custom 404, generated social image, and light/dark themes. Portfolio content is statically rendered; there is no contact backend or database.
 
 ## Local development
 
@@ -33,15 +33,26 @@ Playwright checks desktop and mobile routes in both themes, WCAG A/AA automated 
 
 ## Design system
 
-A multi-marque automotive sketchbook: graphite panels, warm drafting accents, italic Archivo display type, IBM Plex Mono labels, and original simplified side profiles. The M8 remains the favorite-car feature; the About collection also features Porsche 992 911 GT3 RS, BMW M3, McLaren 720S, Audi RS7, Audi RS5, and Mercedes-Benz SL 63 AMG. No manufacturer logos or affiliation are implied.
+An editorial, clinical visual language inspired by product packaging and Swiss typography (a reference, not a reproduction: no third-party logos or trademarks). All tokens live at the top of `app/globals.css`:
 
-`lib/cars.ts` contains hand-authored SVG elevations, not photo tracings or scale blueprints. Every car uses the same 1000 × 400 viewBox with `xMidYMid meet`; wheels are circular and separate from model-specific roof, glazing, vents, and aero paths. Never apply independent width/height stretching to these SVGs. Captions distinguish the coupe and roof-raised roadster studies where a body variant was not specified. Reference photos are not published.
+- **Color**: `--bg` #F5F5F3, `--surface` #FFFFFF, `--text` #171717, `--line` #D4D4D4, `--accent` #A1A1A1 (silver; bands and non-text accents only). Secondary text `--text-2` is #696969 rather than #737373, because #737373 measures 4.36:1 on #F5F5F3, below WCAG AA for small text. A charcoal dark theme mirrors every token.
+- **Type**: Inter Tight (Helvetica Neue as fallback). Hierarchy comes from weight, scale, and tracking; small uppercase labels carry section numbers and metadata.
+- **Space and grid**: a 4px spacing scale and a 12-column grid inside a 1440px measure. Sharp corners, hairline dividers, and a silver "band" as the one recurring accent.
+- **Components** (`components/ui.tsx`): `SectionHead`, `PageIntro`, `Label`, `ProjectCard` (catalog entry), `ProjectVisual` (screenshot or typographic plate), `Connect`, `Footer`. Navigation destinations are defined once in `lib/site.ts`.
 
-Fonts are self-hosted, Latin-subset WOFF2 files in `public/fonts`, downloaded from the official google/fonts repository and accompanied by their OFL licenses. Builds no longer need Google Fonts network access.
+Fonts are self-hosted in `public/fonts` (Inter Tight, Latin subset, variable weight, with its OFL license), so builds need no Google Fonts network access.
+
+### Car drawings
+
+The About page's Cars section shows the BMW M8 Competition Gran Coupe as the favorite-car figure, followed by "The sketchbook": Porsche 992 911 GT3 RS, BMW M3, McLaren 720S, Audi RS7, Audi RS5, and Mercedes-Benz SL 63 AMG, drawn as monochrome plates. `lib/cars.ts` contains hand-authored SVG elevations, not photo tracings or scale blueprints. Every car uses the same 1000 × 400 viewBox with `xMidYMid meet`; wheels are circular and separate from model-specific roof, glazing, vents, and aero paths. Never apply independent width/height stretching to these SVGs. Reference photos are not published. No manufacturer logos or affiliation are implied.
+
+## Photography
+
+`/photography` is generated from `lib/photography.ts`. To add a photograph, put the original in `content/photography/`, import it in that file, and add an entry with `id`, `image`, and `alt`; `title`, `location`, `date`, `camera`, `category`, and `featured` are optional and only render when set. Order in the array is display order. Static imports give real dimensions (no layout shift, original aspect ratios) and a blur placeholder; Next.js serves responsive AVIF/WebP sizes at quality 90 (`next.config.ts`), lazily loaded. Category filters appear only for categories that contain photographs. The full-screen viewer is a native `<dialog>` (focus trap, Escape, focus return) with arrow-key navigation. While the array is empty, the page shows clearly labelled placeholder frames.
 
 ## Motion
 
-Motion tokens live at the top of `app/globals.css`. Load: the hero car draws itself in while the headline rises from a mask; page intros share one sequence. Scroll-linked (CSS scroll timelines, never scroll hijacking): accent progress bar, wheels turning with the page, car contours tracing themselves, section stripes and the experience rail growing, headline lift, project image parallax, and record rotation. Pointer: an accent highlight follows the cursor over car drawings (fine pointers only). Browsers without scroll timelines fall back to IntersectionObserver reveals (`data-reveal`, `data-reveal-stagger`, `data-reveal="line"`, handled by `components/motion.tsx`). Hidden states apply only while the head script's `motion-ready` class is present; the classes are removed if the app does not hydrate. Without JavaScript all content is visible and the mobile navigation is listed inline. Reduced-motion users get no animation, transitions, or scroll-linked movement.
+Motion tokens live at the top of `app/globals.css` (200–480ms, one easing curve). Page titles rise from a mask on load; sections fade and lift 12px as they enter (`data-reveal`, `data-reveal-stagger`, handled by `components/motion.tsx`); images settle from a 2.5% scale; the line drawing traces itself in; links underline from left to right; route changes crossfade through React's `<ViewTransition>` where the browser supports it. Hidden states apply only while the head script's `motion-ready` class is present, and keyboard focus reveals content immediately. Without JavaScript all content is visible and the mobile navigation is listed inline. Reduced-motion users get no animation or transitions.
 
 ## Content and evidence
 
@@ -53,7 +64,7 @@ Edit `lib/content.ts`. `missingContent` is a private editorial checklist (never 
 - CampusOS: implementation, stack, and contributions now follow the résumé. The supplied public URL previously resolved to sign-in; its screenshot is `public/campusos-sign-in.webp`. Authenticated features and source code have not been independently tested.
 - MarketPilot AI: the résumé describes a Python / Claude API market-analysis assistant, correcting the earlier marketing-app lead. Its résumé-backed case study is published, but the protected deployment URL is not exposed as a public demo. No investment returns or recommendation accuracy are claimed.
 - Client website work and founder/robotics/karate context come from the original brief where not detailed in the résumé. Client names, examples, metrics, and unprovided dates remain withheld.
-- About-page music, production, car, and entrepreneurship interests (`music` and `interests` in `lib/content.ts`) are the owner’s stated preferences. Album titles use official styling; credits and release years were checked against public discography records (collaborations: Future & Metro Boomin’s _WE DON’T TRUST YOU_, Drake & 21 Savage’s _Her Loss_; _ICEMAN_ is Drake’s solo album released May 15, 2026). Album cover art was supplied by the owner and lives in `public/albums/` (resized to 720px JPEGs, served through `next/image`). It is shown only to identify each release, with a credit line on the page; the artwork belongs to the respective artists and labels. For All the Dogs uses its Scary Hours Edition cover, as supplied. Each cover has a CSS-drawn record that slides out on reveal. Streaming links and audio are intentionally omitted, and the waveform and step-sequencer graphics are decorative. No listening data, released tracks, equipment, or industry affiliations are claimed.
+- About-page music, production, car, and entrepreneurship interests (`music` and `interests` in `lib/content.ts`) are the owner’s stated preferences. Album titles use official styling; credits and release years were checked against public discography records (collaborations: Future & Metro Boomin’s *WE DON’T TRUST YOU*, Drake & 21 Savage’s *Her Loss*; *ICEMAN* is Drake’s solo album released May 15, 2026). Album cover art was supplied by the owner and lives in `public/albums/` (resized to 720px JPEGs, served through `next/image`). It is shown only to identify each release, with a credit line on the page; the artwork belongs to the respective artists and labels. For All the Dogs uses its Scary Hours Edition cover, as supplied. Streaming links and audio are intentionally omitted, and the waveform and step-sequencer graphics are decorative. No listening data, released tracks, equipment, or industry affiliations are claimed.
 - Email comes from the résumé. LinkedIn, GitHub, and YouTube identities come from the owner. The Microsoft credential profile path is visible in the supplied screenshot; individual credential verification URLs are still needed.
 
 ### Public résumé PDF

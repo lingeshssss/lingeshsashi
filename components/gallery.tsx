@@ -1,0 +1,252 @@
+"use client";
+import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  placeholderFrames,
+  usedCategories,
+  type Photograph,
+} from "@/lib/photography";
+import { Arrow, pad } from "@/components/ui";
+
+// Column placements for the asymmetric grid (12 columns on wide screens).
+// Featured frames alternate sides; supporting frames step across the grid so
+// no two rows repeat the same composition. Order in the DOM never changes.
+const featuredSlots = [
+  [1, 8],
+  [5, 8],
+] as const;
+const supportingSlots = [
+  [1, 5],
+  [7, 5],
+  [3, 4],
+  [8, 5],
+  [1, 4],
+  [6, 5],
+] as const;
+function placements(items: { featured?: boolean }[]) {
+  let f = 0;
+  let s = 0;
+  return items.map((item) => {
+    const [start, span] = item.featured
+      ? featuredSlots[f++ % featuredSlots.length]
+      : supportingSlots[s++ % supportingSlots.length];
+    return {
+      "--start": start,
+      "--span": span,
+      "--tablet-span": item.featured ? 12 : 6,
+    } as CSSProperties;
+  });
+}
+const sizes = (featured?: boolean) =>
+  featured
+    ? "(max-width: 700px) 100vw, (max-width: 1000px) 100vw, 66vw"
+    : "(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 42vw";
+
+function Caption({ photo }: { photo: Photograph }) {
+  const meta = [photo.location, photo.date, photo.camera].filter(Boolean);
+  if (!photo.title && !meta.length && !photo.category) return null;
+  return (
+    <>
+      {photo.title && <span className="photo-title">{photo.title}</span>}
+      {meta.length > 0 && (
+        <span className="photo-meta">{meta.join(" · ")}</span>
+      )}
+      {photo.category && (
+        <span className="photo-category">{photo.category}</span>
+      )}
+    </>
+  );
+}
+
+export function Gallery({ photographs }: { photographs: Photograph[] }) {
+  const categories = usedCategories(photographs);
+  const [filter, setFilter] = useState<string>("All");
+  const [active, setActive] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const shown = photographs.filter(
+    (photo) => filter === "All" || photo.category === filter,
+  );
+  const open = active !== null;
+  const count = shown.length;
+  function step(delta: number) {
+    setActive((i) => (i === null ? i : (i + delta + count) % count));
+  }
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      const delta =
+        e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (delta)
+        setActive((i) => (i === null ? i : (i + delta + count) % count));
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, count]);
+
+  if (!photographs.length) return <GalleryPlaceholder />;
+
+  const current = active === null ? null : shown[active];
+  const layout = placements(shown);
+  return (
+    <>
+      {categories.length > 0 && (
+        <div className="filters" role="group" aria-label="Filter photographs">
+          {["All", ...categories].map((label) => (
+            <button
+              key={label}
+              aria-pressed={filter === label}
+              onClick={() => setFilter(label)}
+            >
+              {label}{" "}
+              <span>
+                {pad(
+                  photographs.filter(
+                    (p) => label === "All" || p.category === label,
+                  ).length,
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {shown.length} {shown.length === 1 ? "photograph" : "photographs"}{" "}
+        shown
+      </p>
+      <ol className="gallery" key={filter}>
+        {shown.map((photo, i) => (
+          <li
+            key={photo.id}
+            className={photo.featured ? "is-featured" : undefined}
+            style={layout[i]}
+          >
+            <figure data-reveal="image">
+              <button
+                type="button"
+                className="gallery-open"
+                onClick={() => setActive(i)}
+                aria-label={`View full screen: ${photo.title ?? photo.alt}`}
+              >
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  sizes={sizes(photo.featured)}
+                  quality={90}
+                  placeholder="blur"
+                />
+              </button>
+              <figcaption>
+                <span className="photo-number">{pad(i + 1)}</span>
+                <Caption photo={photo} />
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+      <dialog
+        ref={dialog}
+        className="lightbox"
+        aria-label="Photograph viewer"
+        onClose={() => setActive(null)}
+        onClick={(e) => {
+          // A click on the backdrop (the dialog itself) closes the viewer.
+          if (e.target === e.currentTarget) setActive(null);
+        }}
+      >
+        {current && active !== null && (
+          <div className="lightbox-inner">
+            <div className="lightbox-bar">
+              <span className="label">
+                {pad(active + 1)} / {pad(shown.length)}
+              </span>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setActive(null)}
+                autoFocus
+              >
+                Close <span aria-hidden="true">(Esc)</span>
+              </button>
+            </div>
+            <figure className="lightbox-figure" key={current.id}>
+              <Image
+                src={current.image}
+                alt={current.alt}
+                sizes="100vw"
+                quality={90}
+                placeholder="blur"
+                priority
+              />
+              <figcaption>
+                <Caption photo={current} />
+              </figcaption>
+            </figure>
+            {shown.length > 1 && (
+              <div className="lightbox-nav">
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => step(-1)}
+                >
+                  <Arrow direction="left" /> Previous
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => step(1)}
+                >
+                  Next <Arrow />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}
+
+// Shown while the collection is empty: empty frames in the gallery's own
+// rhythm, clearly marked as placeholders.
+function GalleryPlaceholder() {
+  const layout = placements(placeholderFrames.map((f) => ({ ...f })));
+  return (
+    <>
+      <p className="gallery-note">
+        <span className="label">Status</span>
+        The first photographs are being selected and will be published here.
+        The frames below mark their places.
+      </p>
+      <ol className="gallery is-placeholder" aria-hidden="true">
+        {placeholderFrames.map((frame, i) => (
+          <li
+            key={i}
+            className={frame.featured ? "is-featured" : undefined}
+            style={layout[i]}
+          >
+            <figure data-reveal="image">
+              <div
+                className="photo-placeholder"
+                style={{ aspectRatio: frame.ratio }}
+              >
+                <span>Plate {pad(i + 1)}</span>
+                <span>{frame.ratio.replace(/ /g, "")}</span>
+              </div>
+              <figcaption>
+                <span className="photo-number">{pad(i + 1)}</span>
+                <span className="photo-meta">Photograph forthcoming</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}

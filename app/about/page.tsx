@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
-import {
-  Arrow,
-  Connect,
-  Eyebrow,
-  PageIntro,
-  SectionHead,
-} from "@/components/ui";
+import Link from "next/link";
+import { Arrow, Connect, PageIntro, SectionHead, pad } from "@/components/ui";
 import { CarDrawing, CarGallery } from "@/components/car";
 import {
   AlbumIndex,
@@ -16,25 +11,22 @@ import {
 import { biography, interests, music, profile } from "@/lib/content";
 export const metadata: Metadata = {
   description:
-    "Meet Lingesh Sashi Kumar, a Rutgers student interested in software, AI, cybersecurity, music production, cars, and entrepreneurship.",
+    "Meet Lingesh Sashi Kumar, a Rutgers student interested in software, AI, cybersecurity, music production, cars, photography, and entrepreneurship.",
   title: "About",
   ...(process.env.SITE_URL ? { alternates: { canonical: "/about" } } : {}),
 };
 export default function About() {
   return (
     <>
-      <PageIntro number="01" title="A little about me">
-        <p>
-          A student mindset. An engineer’s curiosity.
-          <br />
-          An appetite for what comes next.
-        </p>
-      </PageIntro>
-      <section className="story-grid section">
+      <PageIntro
+        number="01"
+        title="A little about me"
+        label="About"
+        statement="A student mindset. An engineer’s curiosity. An appetite for what comes next."
+      />
+      <section className="section story-grid" aria-labelledby="story-heading">
         <div className="nameplate" data-reveal>
-          <span className="nameplate-mark" aria-hidden="true">
-            LSK
-          </span>
+          <p className="label">Specification</p>
           <dl>
             <div>
               <dt>Name</dt>
@@ -55,28 +47,72 @@ export default function About() {
               <dd>Software · AI · Cloud · Security</dd>
             </div>
           </dl>
+          <span className="band" aria-hidden="true" />
         </div>
         <div className="prose" data-reveal-stagger>
-          <Eyebrow>CURIOUS, IN MORE THAN ONE DIRECTION</Eyebrow>
-          <h2>
-            I like understanding
-            <br />
-            how things work.
-          </h2>
+          <p className="section-marker">
+            <span className="section-index">01</span>
+            <span>Biography</span>
+          </p>
+          <h2 id="story-heading">I like understanding how things work.</h2>
           {biography.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
       </section>
-      <section className="section car-story" aria-labelledby="car-heading">
-        <SectionHead index="§ 02" label="CARS" id="car-heading">
+      <section
+        className="section interests"
+        aria-labelledby="interests-heading"
+      >
+        <SectionHead index="02" label="Interests" id="interests-heading">
+          More than a browser tab.
+        </SectionHead>
+        <ol className="interest-index" data-reveal-stagger>
+          {interests.map((interest, i) => (
+            <li key={interest.id} id={`interest-${interest.id}`}>
+              <span className="interest-number">{pad(i + 1)}</span>
+              <h3>{interest.title}</h3>
+              <div className="interest-body">
+                <p className="interest-tagline">{interest.tagline}</p>
+                <p>{interest.body}</p>
+              </div>
+              {interest.link ? (
+                <Link className="text-link interest-link" href={interest.link.href}>
+                  {interest.link.href.startsWith("#")
+                    ? "See section"
+                    : "View collection"}
+                  <span className="sr-only">: {interest.link.label}</span>
+                  <Arrow
+                    direction={
+                      interest.link.href.startsWith("#") ? "down" : "right"
+                    }
+                  />
+                </Link>
+              ) : (
+                <span className="interest-link" aria-hidden="true" />
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section
+        className="section car-story"
+        id="cars"
+        aria-labelledby="car-heading"
+      >
+        <SectionHead index="03" label="Cars" id="car-heading">
           Engineering in motion.
         </SectionHead>
         <div className="car-story-grid">
-          <CarDrawing model="m8" id="about" className="car-story-main" />
+          <figure className="car-figure">
+            <CarDrawing model="m8" />
+            <figcaption>
+              Fig. 01 — BMW M8 Competition Gran Coupe, side-profile study.
+            </figcaption>
+          </figure>
           <div className="car-story-copy" data-reveal-stagger>
             <p className="car-favorite">
-              <span className="small-label">FAVORITE CAR</span>
+              <span className="label">Favorite car</span>
               <span>BMW M8 Competition Gran Coupe</span>
             </p>
             <p>
@@ -91,42 +127,48 @@ export default function About() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                @2fast-m3 <Arrow />
+                @2fast-m3 <Arrow direction="out" />
               </a>
             </div>
           </div>
         </div>
+        <section className="garage" aria-labelledby="garage-heading">
+          <header className="garage-head" data-reveal-stagger>
+            <p className="section-marker">
+              <span className="section-index">03.1</span>
+              <span>The sketchbook</span>
+            </p>
+            <h3 id="garage-heading">Different shapes. Same obsession.</h3>
+            <p className="garage-intro">
+              From the unmistakable wing of a 911 GT3 RS to the long lines of an
+              RS7, these are some of the cars that catch my eye.
+            </p>
+          </header>
+          <CarGallery />
+          <p className="garage-note">
+            Original, simplified side-profile studies. Illustrations are
+            interpretive, not manufacturer drawings or scale blueprints.
+          </p>
+        </section>
       </section>
-      <section className="section garage" aria-labelledby="garage-heading">
-        <SectionHead index="§ 02.1" label="THE SKETCHBOOK" id="garage-heading">
-          Different shapes. Same obsession.
-        </SectionHead>
-        <p className="garage-intro">
-          From the unmistakable wing of a 911 GT3 RS to the long lines of an
-          RS7, these are some of the cars that catch my eye.
-        </p>
-        <CarGallery />
-        <p className="garage-note">
-          Original, simplified side-profile studies. Illustrations are
-          interpretive, not manufacturer drawings or scale blueprints.
-        </p>
-      </section>
-      <section className="section music" aria-labelledby="music-heading">
+      <section
+        className="section music"
+        id="music"
+        aria-labelledby="music-heading"
+      >
         <div className="music-heading" data-reveal>
           <p className="section-marker">
-            <span className="section-index">§ 03</span>
-            <span>ON REPEAT</span>
+            <span className="section-index">04</span>
+            <span>On repeat</span>
           </p>
           <h2 id="music-heading">
-            A different kind
-            <br />
-            <span className="muted">of rhythm.</span>
+            A different kind <span className="muted">of rhythm.</span>
           </h2>
           <p>{music.intro}</p>
         </div>
         <div className="music-feature" data-reveal>
           <div className="music-artist">
-            <p className="small-label">FAVORITE ARTIST</p>
+            <p className="label">Favorite artist</p>
             <h3 className="artist-name">{music.favorite.artist}</h3>
             <Waveform />
             <p>{music.favorite.note}</p>
@@ -134,7 +176,7 @@ export default function About() {
           <AlbumIndex albums={music.favorite.albums} />
         </div>
         <p className="also-enjoy" data-reveal>
-          <span className="small-label">ALSO IN ROTATION</span>
+          <span className="label">Also in rotation</span>
           <span>
             I also enjoy{" "}
             {music.alsoEnjoy.map((name, i) => (
@@ -151,7 +193,7 @@ export default function About() {
         </p>
         <div className="music-drake">
           <div className="music-artist" data-reveal>
-            <p className="small-label">FAVORITE PROJECTS</p>
+            <p className="label">Favorite projects</p>
             <h3 className="artist-name">{music.drake.artist}</h3>
             <p>{music.drake.note}</p>
           </div>
@@ -169,58 +211,22 @@ export default function About() {
       >
         <div data-reveal-stagger>
           <p className="section-marker">
-            <span className="section-index">§ 04</span>
-            <span>MAKING BEATS</span>
+            <span className="section-index">05</span>
+            <span>Making beats</span>
           </p>
           <h2 id="production-heading">
-            Same instinct,
-            <br />
-            <span className="muted">different medium.</span>
+            Same instinct, <span className="muted">different medium.</span>
           </h2>
           {music.production.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
           <p className="inspirations">
-            <span className="small-label">PRODUCERS I LEARN FROM</span>
+            <span className="label">Producers I learn from</span>
             <span>{music.production.inspirations.join(" · ")}</span>
           </p>
         </div>
         <div data-reveal>
           <StepSequencer />
-        </div>
-      </section>
-      <section
-        className="section interests"
-        aria-labelledby="interests-heading"
-      >
-        <SectionHead index="§ 05" label="OFF THE SCREEN" id="interests-heading">
-          More than a browser tab.
-        </SectionHead>
-        <div className="interest-list" data-reveal-stagger>
-          {interests
-            .filter((interest) => interest.label !== "CARS")
-            .map((interest, i) => (
-              <div key={interest.label}>
-                <span className="interest-index">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <p className="small-label">{interest.label}</p>
-                  <h3>{interest.title}</h3>
-                  <p>{interest.body}</p>
-                  {interest.link && (
-                    <a
-                      className="text-link"
-                      href={interest.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {interest.link.label} <Arrow />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
         </div>
       </section>
       <Connect />

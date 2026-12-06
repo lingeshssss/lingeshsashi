@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Connect, PageIntro, SectionHead } from "@/components/ui";
+import { Connect, PageIntro, SectionHead, pad } from "@/components/ui";
 import { experience } from "@/lib/content";
 export const metadata: Metadata = {
   description:
@@ -8,23 +8,25 @@ export const metadata: Metadata = {
   ...(process.env.SITE_URL ? { alternates: { canonical: "/experience" } } : {}),
 };
 const groups = [
-  ["work", "§ 01", "PROFESSIONAL", "Professional work"],
-  ["community", "§ 02", "VOLUNTEERING", "Volunteering"],
-  ["leadership", "§ 03", "LEADERSHIP & ACTIVITIES", "Leadership & activities"],
+  ["work", "01", "Professional", "Professional work"],
+  ["community", "02", "Volunteering", "Volunteering"],
+  ["leadership", "03", "Leadership & activities", "Leadership & activities"],
 ] as const;
 export default function Experience() {
   return (
     <>
-      <PageIntro number="03" title="Learning by doing" label="EXPERIENCE">
-        <p>
-          Across technology, entrepreneurship, and community. Experiences that
-          shape how I approach the next challenge.
-        </p>
+      <PageIntro
+        number="03"
+        title="Learning by doing"
+        label="Experience"
+        statement="Across technology, entrepreneurship, and community."
+      >
+        <p>Experiences that shape how I approach the next challenge.</p>
       </PageIntro>
       {groups.map(([key, index, label, title]) => (
         <section
           key={key}
-          className="section timeline-section"
+          className="section"
           aria-labelledby={`${key}-heading`}
         >
           <SectionHead index={index} label={label} id={`${key}-heading`}>
@@ -36,16 +38,25 @@ export default function Experience() {
               .map((e) => (
                 <article key={e.title}>
                   <span className="timeline-number">
-                    {String(experience.indexOf(e) + 1).padStart(2, "0")}
+                    {pad(experience.indexOf(e) + 1)}
                   </span>
-                  <div>
-                    <p className="small-label">
-                      {e.type} / {e.organization}
-                    </p>
+                  <div className="timeline-head">
                     <h3>{e.title}</h3>
-                    {e.dates && <p className="experience-dates">{e.dates}</p>}
-                    <p>{e.description}</p>
+                    <p>{e.organization}</p>
                   </div>
+                  <p className="timeline-body">{e.description}</p>
+                  <dl className="timeline-meta">
+                    <div>
+                      <dt>Type</dt>
+                      <dd>{e.type}</dd>
+                    </div>
+                    {e.dates && (
+                      <div>
+                        <dt>Dates</dt>
+                        <dd className="experience-dates">{e.dates}</dd>
+                      </div>
+                    )}
+                  </dl>
                 </article>
               ))}
           </div>

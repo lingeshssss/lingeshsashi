@@ -1,61 +1,66 @@
 import Link from "next/link";
 import Image from "next/image";
 import { projects, profile } from "@/lib/content";
-import { roofline } from "@/lib/cars";
+import { navLinks } from "@/lib/site";
 type Project = (typeof projects)[number];
-export function Arrow() {
+
+export function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+// A thin arrow. `out` points up-right for links that leave the site.
+export function Arrow({
+  direction = "right",
+}: {
+  direction?: "right" | "out" | "down" | "left";
+}) {
+  const paths = {
+    right: "M3 12h17M14 6l6 6-6 6",
+    left: "M21 12H4M10 6l-6 6 6 6",
+    down: "M12 3v17M6 14l6 6 6-6",
+    out: "M6 18 18 6M8 6h10v10",
+  };
   return (
     <svg
       className="arrow-icon"
       aria-hidden="true"
-      width="16"
-      height="16"
+      focusable="false"
+      width="14"
+      height="14"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
     >
-      <path d="M5 19 19 5M5 5h14v14" />
+      <path d={paths[direction]} />
     </svg>
   );
 }
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="eyebrow">
-      <span className="m-stripe" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      {children}
-    </p>
-  );
+
+// Small uppercase technical label.
+export function Label({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <p className={`label ${className}`}>{children}</p>;
 }
-// A proportion-preserving profile used as a quiet section rule.
-export function ContourRule({ intro = false }: { intro?: boolean }) {
-  return (
-    <svg
-      className={intro ? "contour-rule is-intro" : "contour-rule"}
-      data-reveal={intro ? undefined : "line"}
-      aria-hidden="true"
-      focusable="false"
-      viewBox={roofline.viewBox}
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <path d={roofline.path} pathLength={1} />
-    </svg>
-  );
-}
+
+// Numbered section header: "02 — SELECTED WORK" above the heading.
 export function SectionHead({
   index,
   label,
   id,
   children,
+  aside,
 }: {
   index: string;
   label: string;
   id?: string;
   children: React.ReactNode;
+  aside?: React.ReactNode;
 }) {
   return (
     <header className="section-head" data-reveal-stagger>
@@ -64,49 +69,58 @@ export function SectionHead({
         <span>{label}</span>
       </p>
       <h2 id={id}>{children}</h2>
+      {aside && <div className="section-aside">{aside}</div>}
     </header>
   );
 }
+
 export function PageIntro({
   number,
   title,
   label,
+  statement,
   children,
 }: {
   number: string;
   title: string;
   label?: string;
-  children: React.ReactNode;
+  statement?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <section className="page-intro">
       <div className="page-intro-meta">
-        <span className="page-index" aria-hidden="true">
-          {number}
+        <span>
+          <span className="page-index">{number}</span>
+          {label ?? title}
         </span>
-        <Eyebrow>{label ?? title}</Eyebrow>
+        <span aria-hidden="true">Lingesh Sashi Kumar</span>
       </div>
       <h1>
         <span className="mask-line">
-          <span>
-            {title}
-            <span className="accent">.</span>
-          </span>
+          <span>{title}</span>
         </span>
       </h1>
-      <div className="intro-copy">{children}</div>
-      <ContourRule intro />
+      <div className="intro-copy">
+        {statement && <p className="intro-statement">{statement}</p>}
+        {children}
+      </div>
     </section>
   );
 }
+
+// A project's visual: its public screenshot, or a typographic plate set like
+// a product label when no public screenshot exists.
 export function ProjectVisual({
   project = projects[0],
   sizes = "(max-width: 700px) 100vw, 50vw",
   decorative = false,
+  priority = false,
 }: {
   project?: Project;
   sizes?: string;
   decorative?: boolean;
+  priority?: boolean;
 }) {
   if (project.screenshot)
     return (
@@ -117,115 +131,143 @@ export function ProjectVisual({
           width={1440}
           height={1000}
           sizes={sizes}
+          priority={priority}
         />
       </div>
     );
   return (
     <div
-      className="project-visual"
+      className="project-visual is-plate"
       {...(decorative
         ? { "aria-hidden": true }
         : {
             role: "img",
-            "aria-label": `${project.title} typographic artwork; no public screenshot is available`,
+            "aria-label": `${project.title} typographic plate; no public screenshot is available`,
           })}
     >
-      <span className="visual-index">{project.category.toUpperCase()}</span>
-      <span className="visual-mark" aria-hidden="true">
-        {project.title}
+      <span className="plate-top">
+        <span>{project.category}</span>
+        <span>{project.year}</span>
       </span>
-      <span className="visual-bottom">{project.technologies.join(" · ")}</span>
+      <span className="plate-title">{project.title}</span>
+      <span className="plate-band" />
+      <span className="plate-bottom">{project.technologies.join(" + ")}</span>
     </div>
   );
 }
+
+// A catalog entry: number, visual, and the project's documented facts.
 export function ProjectCard({
   project = projects[0],
   index = 0,
-  variant = "grid",
+  headingLevel = 3,
 }: {
   project?: Project;
   index?: number;
-  variant?: "grid" | "row";
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = `h${headingLevel}` as const;
   return (
-    <Link
-      href={"/projects/" + project.slug}
-      className={`project-card is-${variant}`}
-    >
-      <span className="project-number" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")}
-      </span>
+    <Link href={"/projects/" + project.slug} className="project-card">
+      <div className="project-card-head">
+        <span className="project-number">No. {pad(index + 1)}</span>
+        <span>{project.category}</span>
+        <span>{project.year}</span>
+      </div>
       <ProjectVisual
         project={project}
         decorative
-        sizes={
-          variant === "row"
-            ? "(max-width: 700px) 100vw, 40vw"
-            : "(max-width: 700px) 100vw, 50vw"
-        }
+        sizes="(max-width: 800px) 100vw, 45vw"
       />
       <div className="project-meta">
-        <p className="small-label">
-          {project.category} <span> / </span> {project.label}
-        </p>
-        <h3 className="project-title">{project.title}</h3>
+        <Heading className="project-title">{project.title}</Heading>
         <p className="project-description">{project.description}</p>
-        <p className="project-stack">{project.technologies.join(" · ")}</p>
+        <dl className="project-facts">
+          <div>
+            <dt>Technologies</dt>
+            <dd>{project.technologies.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{project.label}</dd>
+          </div>
+        </dl>
+        <span className="project-more">
+          Documentation <Arrow />
+        </span>
       </div>
-      <span className="circle-arrow">
-        <Arrow />
-      </span>
     </Link>
   );
 }
+
 export function Connect() {
   return (
     <section className="connect" data-reveal-stagger>
-      <div>
-        <Eyebrow>GOOD THINGS START WITH A CONVERSATION</Eyebrow>
-        <h2>
-          Let’s build something
-          <br />
-          <span className="muted">worth making.</span>
-        </h2>
-      </div>
+      <p className="section-marker">
+        <span className="section-index">→</span>
+        <span>Correspondence</span>
+      </p>
+      <h2>
+        Let’s build something <span className="muted">worth making.</span>
+      </h2>
       <div className="actions">
         <Link className="button primary" href="/contact">
           Get in touch <Arrow />
         </Link>
+        <a className="text-link" href={`mailto:${profile.email}`}>
+          {profile.email}
+        </a>
       </div>
     </section>
   );
 }
+
 export function Footer() {
+  const elsewhere = [
+    ["LinkedIn", profile.linkedin],
+    ["GitHub", profile.github],
+    ["YouTube", profile.youtube],
+  ] as const;
   return (
-    <footer>
-      <div className="footer-top">
-        <Link href="/" className="wordmark">
-          LSK
-          <span className="m-stripe" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        </Link>
-        <p>Curiosity. Craft. Forward motion.</p>
+    <footer className="footer">
+      <div className="footer-grid">
+        <div className="footer-id">
+          <Link href="/" className="wordmark">
+            Lingesh Sashi Kumar<span aria-hidden="true">.</span>
+          </Link>
+          <p>Curiosity. Craft. Forward motion.</p>
+          <span className="band" aria-hidden="true" />
+        </div>
+        <nav aria-label="Footer">
+          <p className="label">Index</p>
+          <ul>
+            {navLinks.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div>
-          {profile.linkedin && (
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn <Arrow />
-            </a>
-          )}
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">
-            GitHub <Arrow />
-          </a>
-          <a href={profile.youtube} target="_blank" rel="noopener noreferrer">
-            YouTube <Arrow />
-          </a>
+          <p className="label">Elsewhere</p>
+          <ul>
+            <li>
+              <a href={`mailto:${profile.email}`}>Email</a>
+            </li>
+            {elsewhere.map(([label, href]) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {label} <Arrow direction="out" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="label">Colophon</p>
+          <p>
+            Set in Inter Tight. Built with Next.js and statically rendered.
+          </p>
         </div>
       </div>
       <div className="footer-bottom">

@@ -18,7 +18,7 @@ function Wheel({
         style={{ "--i": index } as CSSProperties}
       />
       <circle r={radius - 8} pathLength={1} className="w-secondary" />
-      <g className="wheel-spin">
+      <g>
         <circle r={radius - 13} className="wheel-bounds" />
         {Array.from({ length: 5 }, (_, i) => (
           <path
@@ -55,73 +55,50 @@ function Lines({ profile }: { profile: CarProfile }) {
     </>
   );
 }
+// Decorative side-profile study, set as a monochrome technical figure. Lines
+// trace themselves in once revealed; reduced motion shows them drawn.
 export function CarDrawing({
   model = "m8",
-  id,
-  hero = false,
   className = "",
 }: {
   model?: CarId;
-  id: string;
-  hero?: boolean;
   className?: string;
 }) {
   const profile = garage.find((c) => c.id === model)!;
   return (
     <div
-      className={`car-drawing${hero ? " is-hero" : ""} ${className}`}
+      className={`car-drawing ${className}`}
       data-model={profile.id}
-      data-reveal={hero ? undefined : "line"}
+      data-reveal="line"
       aria-hidden="true"
     >
-      <div className="drawing-panel">
-        <div className="drawing-stage">
-          <svg
-            className="drawing-base"
-            viewBox="0 0 1000 400"
-            preserveAspectRatio="xMidYMid meet"
-            focusable="false"
-          >
-            <Lines profile={profile} />
-          </svg>
-          <svg
-            className="drawing-glow"
-            viewBox="0 0 1000 400"
-            preserveAspectRatio="xMidYMid meet"
-            focusable="false"
-          >
-            <defs>
-              <linearGradient id={`car-${id}`}>
-                <stop stopColor="var(--accent)" />
-                <stop offset="1" stopColor="var(--signal)" />
-              </linearGradient>
-            </defs>
-            <g stroke={`url(#car-${id})`}>
-              <Lines profile={profile} />
-            </g>
-          </svg>
-        </div>
-        <div className="drawing-caption">
-          <span>{profile.name}</span>
-          <span>{profile.type}</span>
-        </div>
-      </div>
+      <svg
+        className="drawing-base"
+        viewBox="0 0 1000 400"
+        preserveAspectRatio="xMidYMid meet"
+        focusable="false"
+      >
+        <Lines profile={profile} />
+      </svg>
     </div>
   );
 }
+// The sketchbook: every profile after the favorite, as numbered plates.
 export function CarGallery() {
   return (
-    <div className="garage-grid">
+    <ol className="garage-grid">
       {garage.slice(1).map((profile) => (
-        <figure key={profile.id} className="garage-study">
-          <CarDrawing model={profile.id} id={`garage-${profile.id}`} />
-          <figcaption>
-            <span className="small-label">STUDY {profile.mark}</span>
-            <h3>{profile.name}</h3>
-            <p>{profile.type}</p>
-          </figcaption>
-        </figure>
+        <li key={profile.id}>
+          <figure className="garage-study">
+            <CarDrawing model={profile.id} />
+            <figcaption>
+              <span className="label">Study {profile.mark}</span>
+              <h3>{profile.name}</h3>
+              <p>{profile.type}</p>
+            </figcaption>
+          </figure>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
