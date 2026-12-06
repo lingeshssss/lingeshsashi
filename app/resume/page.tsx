@@ -11,9 +11,11 @@ export const metadata: Metadata = {
 export default function Resume() {
   return (
     <>
-      <PageIntro number="04" title="Résumé">
-        <p>Education, practical experience, and a growing technical toolkit.</p>
-      </PageIntro>
+      <PageIntro
+        number="05"
+        title="Résumé"
+        statement="Education, practical experience, and a growing technical toolkit."
+      />
       <section className="resume-sheet">
         <div className="resume-header">
           <div>
@@ -28,7 +30,7 @@ export default function Resume() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                LinkedIn <Arrow />
+                LinkedIn <Arrow direction="out" />
               </a>{" "}
               ·{" "}
               <a
@@ -36,19 +38,22 @@ export default function Resume() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub <Arrow />
+                GitHub <Arrow direction="out" />
               </a>
             </p>
           </div>
           <div className="resume-actions print-control">
             <a className="button primary" href={profile.resumePdf} download>
-              Download Résumé <Arrow />
+              Download Résumé <Arrow direction="down" />
             </a>
             <PrintButton />
           </div>
         </div>
         <div className="resume-row">
-          <h3>Education</h3>
+          <h3>
+            <span className="resume-index">01</span>
+            Education
+          </h3>
           <div>
             <h4>{profile.university}</h4>
             <p>
@@ -64,7 +69,10 @@ export default function Resume() {
           </div>
         </div>
         <div className="resume-row">
-          <h3>Experience</h3>
+          <h3>
+            <span className="resume-index">02</span>
+            Experience
+          </h3>
           <div>
             {experience
               .filter((e) => e.section === "work")
@@ -85,7 +93,10 @@ export default function Resume() {
           </div>
         </div>
         <div className="resume-row">
-          <h3>Projects</h3>
+          <h3>
+            <span className="resume-index">03</span>
+            Projects
+          </h3>
           <div>
             {projects.map((p) => (
               <article key={p.slug}>
@@ -99,7 +110,10 @@ export default function Resume() {
           </div>
         </div>
         <div className="resume-row">
-          <h3>Technical skills</h3>
+          <h3>
+            <span className="resume-index">04</span>
+            Technical skills
+          </h3>
           <div>
             {profile.skillGroups.map((group) => (
               <article key={group.title}>
@@ -110,7 +124,10 @@ export default function Resume() {
           </div>
         </div>
         <div className="resume-row">
-          <h3>Certifications</h3>
+          <h3>
+            <span className="resume-index">05</span>
+            Certifications
+          </h3>
           <div>
             <p className="credential-source">
               Status and dates from the supplied Microsoft credential record.
@@ -135,12 +152,15 @@ export default function Resume() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Microsoft credential profile <Arrow />
+              Microsoft credential profile <Arrow direction="out" />
             </a>
           </div>
         </div>
         <div className="resume-row">
-          <h3>Leadership & community</h3>
+          <h3>
+            <span className="resume-index">06</span>
+            Leadership & community
+          </h3>
           <div>
             {experience
               .filter((e) => e.section !== "work")

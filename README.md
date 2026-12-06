@@ -1,6 +1,6 @@
 # Lingesh Sashi Kumar — portfolio
 
-A personal portfolio built with Next.js App Router, TypeScript, and Tailwind CSS. Six main pages, CampusOS and MarketPilot AI detail pages, custom 404, generated social image, and light/dark themes. Portfolio content is statically rendered; there is no contact backend or database.
+A personal portfolio built with Next.js App Router, TypeScript, and Tailwind CSS. Seven main pages (including Photography), CampusOS and MarketPilot AI detail pages, custom 404, generated social image, and light/dark themes. Portfolio content is statically rendered; there is no contact backend or database.
 
 ## Local development
 
@@ -33,13 +33,22 @@ Playwright checks desktop and mobile routes in both themes, WCAG A/AA automated 
 
 ## Design system
 
-BMW M8 Competition Gran Coupe with BMW M design language: the M tricolor (`--m1`/`--m2`/`--m3`, used as stripes, progress, markers, and the pointer highlight), carbon-black panels, forward-leaning italic condensed display type (Archivo with width axis and italic) with IBM Plex Mono labels, and slanted M-style buttons and tags. Interactive color is M blue (`--accent`); indices and the headlight signature use M red (`--signal`). The site is independent and not affiliated with BMW; no BMW logos are used.
+An editorial, clinical visual language inspired by product packaging and Swiss typography (a reference, not a reproduction: no third-party logos or trademarks). All tokens live at the top of `app/globals.css`:
 
-The owner’s car photos were references only and are not published or stored here. `lib/cars.ts` holds the drawings, generated from those photos: GrabCut segmentation for the silhouette, seed paths snapped to detected edges (smoothed and fitted with Catmull-Rom curves), and tires/rims fitted as ellipses. Wheel spokes are drawn in unit-circle space inside each fitted rim so they rotate correctly in perspective.
+- **Color**: `--bg` #F5F5F3, `--surface` #FFFFFF, `--text` #171717, `--line` #D4D4D4, `--accent` #A1A1A1 (silver; bands and non-text accents only). Secondary text `--text-2` is #696969 rather than #737373, because #737373 measures 4.36:1 on #F5F5F3, below WCAG AA for small text. A charcoal dark theme mirrors every token.
+- **Type**: Inter Tight (Helvetica Neue as fallback). Hierarchy comes from weight, scale, and tracking; small uppercase labels carry section numbers and metadata.
+- **Space and grid**: a 4px spacing scale and a 12-column grid inside a 1440px measure. Sharp corners, hairline dividers, and a silver "band" as the one recurring accent.
+- **Components** (`components/ui.tsx`): `SectionHead`, `PageIntro`, `Label`, `ProjectCard` (catalog entry), `ProjectVisual` (screenshot or typographic plate), `Connect`, `Footer`. Navigation destinations are defined once in `lib/site.ts`.
+
+The About page keeps a single monochrome line study of the BMW M8 Competition Gran Coupe (`lib/cars.ts`, traced from the owner's reference photos, which are not published). The site is not affiliated with BMW.
+
+## Photography
+
+`/photography` is generated from `lib/photography.ts`. To add a photograph, put the original in `content/photography/`, import it in that file, and add an entry with `id`, `image`, and `alt`; `title`, `location`, `date`, `camera`, `category`, and `featured` are optional and only render when set. Order in the array is display order. Static imports give real dimensions (no layout shift, original aspect ratios) and a blur placeholder; Next.js serves responsive AVIF/WebP sizes at quality 90 (`next.config.ts`), lazily loaded. Category filters appear only for categories that contain photographs. The full-screen viewer is a native `<dialog>` (focus trap, Escape, focus return) with arrow-key navigation. While the array is empty, the page shows clearly labelled placeholder frames.
 
 ## Motion
 
-Motion tokens live at the top of `app/globals.css`. Load: the hero car draws itself in while the headline rises from a mask; page intros share one sequence. Scroll-linked (CSS scroll timelines, never scroll hijacking): tricolor progress bar, wheels turning with the page, the hero car driving off as you scroll past, other drawings driving in and tracing themselves, section stripes and the experience rail growing, headline lift, project image parallax, and record rotation. Pointer: an M-tricolor highlight follows the cursor over car drawings (fine pointers only). Browsers without scroll timelines fall back to IntersectionObserver reveals (`data-reveal`, `data-reveal-stagger`, `data-reveal="line"`, handled by `components/motion.tsx`). Hidden states apply only while the head script's `motion-ready` class is present; the classes are removed if the app does not hydrate. Without JavaScript all content is visible and the mobile navigation is listed inline. Reduced-motion users get no animation, transitions, or scroll-linked movement.
+Motion tokens live at the top of `app/globals.css` (200–480ms, one easing curve). Page titles rise from a mask on load; sections fade and lift 12px as they enter (`data-reveal`, `data-reveal-stagger`, handled by `components/motion.tsx`); images settle from a 2.5% scale; the line drawing traces itself in; links underline from left to right; route changes crossfade through React's `<ViewTransition>` where the browser supports it. Hidden states apply only while the head script's `motion-ready` class is present, and keyboard focus reveals content immediately. Without JavaScript all content is visible and the mobile navigation is listed inline. Reduced-motion users get no animation or transitions.
 
 ## Content and evidence
 

@@ -373,24 +373,50 @@ export const music = {
     ],
   },
 };
-export const interests = [
+// The About page's interest index. Each entry links to the place on the site
+// where the interest is explored further; `external` opens in a new tab.
+export type Interest = {
+  id: string;
+  title: string;
+  tagline: string;
+  body: string;
+  link: { href: string; label: string; external?: boolean } | null;
+};
+export const interests: Interest[] = [
   {
-    label: "CARS",
-    title: "Engineering in motion.",
+    id: "cars",
+    title: "Cars",
+    tagline: "Engineering in motion.",
     body: "Cars bring together design, technology, and personality. I founded and led an automotive engineering and design club, and I share the interest on my automotive YouTube channel.",
-    link: { href: profile.youtube, label: "@2fast-m3" },
+    link: { href: "#cars", label: "Cars" },
   },
   {
-    label: "TECHNOLOGY",
-    title: "How things work.",
+    id: "technology",
+    title: "Technology",
+    tagline: "How things work.",
     body: "I like understanding how things work. AI, cloud computing, and cybersecurity are the areas I keep exploring through my internships, Microsoft certifications, and projects.",
-    link: null as { href: string; label: string } | null,
+    link: null,
   },
   {
-    label: "ENTREPRENEURSHIP",
-    title: "Ideas into action.",
+    id: "entrepreneurship",
+    title: "Entrepreneurship",
+    tagline: "Ideas into action.",
     body: "Through my web-design business, I build websites for clients. I enjoy the whole process: understanding what someone needs, making something useful, and finding the people it can help.",
-    link: null as { href: string; label: string } | null,
+    link: null,
+  },
+  {
+    id: "music",
+    title: "Music",
+    tagline: "A different kind of rhythm.",
+    body: "Music is one of my biggest interests outside of school and software. I listen closely to the artists I keep coming back to, and I make beats of my own.",
+    link: { href: "#music", label: "Music" },
+  },
+  {
+    id: "photography",
+    title: "Photography",
+    tagline: "An observation of the ordinary.",
+    body: "Exploring the relationship between light, composition, perspective, and storytelling. Photography allows me to document the world through a more intentional lens, capturing details, environments, and moments that might otherwise go unnoticed.",
+    link: { href: "/photography", label: "Photography" },
   },
 ];
 // Editorial checklist: do not present these missing details as public claims.

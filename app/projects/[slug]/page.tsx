@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/content";
-import {
-  Arrow,
-  Connect,
-  ContourRule,
-  Eyebrow,
-  ProjectVisual,
-} from "@/components/ui";
+import { Arrow, Connect, ProjectVisual, pad } from "@/components/ui";
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
@@ -35,60 +29,70 @@ export default async function Project({
   const { slug } = await params;
   const p = projects.find((p) => p.slug === slug);
   if (!p) notFound();
-  const number = String(projects.indexOf(p) + 1).padStart(2, "0");
+  const index = projects.indexOf(p);
+  const number = pad(index + 1);
+  const next = projects[(index + 1) % projects.length];
   const sections = [
-    ["The problem", p.problem],
-    ["What I built", p.built],
-    ["Key features", null],
-    ["Technical approach", p.approach],
-    ["Outcomes & evidence", p.outcome],
+    ["Purpose", "The problem", p.problem],
+    ["Implementation", "What I built", p.built],
+    ["Scope", "Key features", null],
+    ["Method", "Technical approach", p.approach],
+    ["Evidence", "Outcomes & evidence", p.outcome],
   ] as const;
   return (
     <>
       <section className="page-intro detail-intro">
-        <Link href="/projects" className="text-link back-link">
-          ← All projects
-        </Link>
         <div className="page-intro-meta">
-          <span className="page-index" aria-hidden="true">
-            {number}
+          <Link href="/projects" className="text-link back-link">
+            <Arrow direction="left" /> All projects
+          </Link>
+          <span>
+            <span className="page-index">No. {number}</span>
+            {p.category}
           </span>
-          <Eyebrow>
-            {p.label} / {p.category}
-          </Eyebrow>
         </div>
         <h1>
           <span className="mask-line">
-            <span>
-              {p.title}
-              <span className="accent">.</span>
-            </span>
+            <span>{p.title}</span>
           </span>
         </h1>
-        <p className="intro-copy">{p.summary}</p>
-        {p.demo && (
-          <a
-            className="button primary project-demo"
-            href={p.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Visit {p.title} <Arrow />
-          </a>
-        )}
-        <ContourRule intro />
+        <div className="intro-copy">
+          <p className="intro-statement">{p.description}</p>
+          <p>{p.summary}</p>
+          {p.demo && (
+            <div className="actions">
+              <a
+                className="button primary project-demo"
+                href={p.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit {p.title} <Arrow direction="out" />
+              </a>
+            </div>
+          )}
+        </div>
       </section>
-      <figure className="project-figure" data-reveal="mask">
-        <ProjectVisual project={p} sizes="(max-width: 700px) 100vw, 1150px" />
+      <figure className="project-figure" data-reveal="image">
+        <ProjectVisual
+          project={p}
+          sizes="(max-width: 700px) 100vw, 1200px"
+          priority
+        />
         <figcaption>
+          <span className="label">Fig. {number}</span>
           {p.screenshot
             ? "CampusOS public sign-in page. Authenticated app features are outside the scope of this preview."
-            : "Typographic artwork. The deployment is access-restricted, so no public screenshot is shown."}
+            : "Typographic plate. The deployment is access-restricted, so no public screenshot is shown."}
         </figcaption>
       </figure>
       <section className="section detail-body">
         <aside>
           <dl className="spec-table" data-reveal-stagger>
+            <div>
+              <dt>Identifier</dt>
+              <dd>No. {number}</dd>
+            </div>
             <div>
               <dt>Role</dt>
               <dd>{p.role}</dd>
@@ -99,46 +103,69 @@ export default async function Project({
             </div>
             <div>
               <dt>Technologies</dt>
-              <dd>{p.technologies.join(" · ")}</dd>
+              <dd>{p.technologies.join(", ")}</dd>
             </div>
             <div>
               <dt>Status</dt>
               <dd>{p.label}</dd>
             </div>
+            <div>
+              <dt>Links</dt>
+              <dd>
+                {p.demo ? (
+                  <a
+                    className="text-link"
+                    href={p.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {new URL(p.demo).hostname.replace(/^www\./, "")}
+                    <Arrow direction="out" />
+                  </a>
+                ) : (
+                  "No public link"
+                )}
+              </dd>
+            </div>
           </dl>
+          <span className="band" aria-hidden="true" />
         </aside>
         <div className="case-study">
-          {sections.map(([heading, body], i) => (
+          {sections.map(([label, heading, body], i) => (
             <section key={heading} data-reveal-stagger>
               <p className="section-marker">
-                <span className="section-index">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span>{heading.toUpperCase()}</span>
+                <span className="section-index">{pad(i + 1)}</span>
+                <span>{label}</span>
               </p>
-              {i === 0 ? (
-                <h2>
-                  {p.slug === "campus-os"
-                    ? "More room for college."
-                    : "From market data to insight."}
-                </h2>
-              ) : (
-                <h2>{heading}</h2>
-              )}
+              <h2>{heading}</h2>
               {body ? (
                 <p>{body}</p>
               ) : (
-                <ul>
-                  {p.scope.map((s) => (
-                    <li key={s}>{s}</li>
+                <ol className="feature-list">
+                  {p.scope.map((s, j) => (
+                    <li key={s}>
+                      <span>{pad(j + 1)}</span>
+                      {s}
+                    </li>
                   ))}
-                </ul>
+                </ol>
               )}
             </section>
           ))}
-          <p className="project-evidence">{p.note}</p>
+          <p className="project-evidence">
+            <span className="label">Source note</span>
+            {p.note}
+          </p>
         </div>
       </section>
+      <nav className="next-project" aria-label="Next project">
+        <Link href={`/projects/${next.slug}`}>
+          <span className="label">Next — No. {pad(projects.indexOf(next) + 1)}</span>
+          <span className="next-title">
+            {next.title} <Arrow />
+          </span>
+        </Link>
+      </nav>
       <Connect />
     </>
   );

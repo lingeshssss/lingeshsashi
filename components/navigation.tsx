@@ -2,14 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-const links = [
-  ["/", "Home"],
-  ["/about", "About"],
-  ["/projects", "Projects"],
-  ["/experience", "Experience"],
-  ["/resume", "Résumé"],
-  ["/contact", "Contact"],
-];
+import { navLinks } from "@/lib/site";
 function subscribeTheme(callback: () => void) {
   const observer = new MutationObserver(callback);
   observer.observe(document.documentElement, {
@@ -64,12 +57,7 @@ export function Navigation() {
           className="wordmark"
           aria-label="Lingesh Sashi Kumar home"
         >
-          LSK
-          <span className="m-stripe" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          Lingesh Sashi Kumar<span aria-hidden="true">.</span>
         </Link>
         <button
           className="menu-toggle"
@@ -84,7 +72,7 @@ export function Navigation() {
           aria-label="Main navigation"
           className={open ? "nav open" : "nav"}
         >
-          {links.map(([href, label]) => (
+          {navLinks.map(([href, label], i) => (
             <Link
               key={href}
               href={href}
@@ -95,6 +83,9 @@ export function Navigation() {
               }
               onClick={() => setOpen(false)}
             >
+              <span className="nav-index" aria-hidden="true">
+                {String(i).padStart(2, "0")}
+              </span>
               {label}
             </Link>
           ))}
@@ -104,10 +95,9 @@ export function Navigation() {
           onClick={toggleTheme}
           aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
         >
-          <span aria-hidden="true">{dark ? "☀" : "◐"}</span>
+          <span aria-hidden="true">{dark ? "Light" : "Dark"}</span>
         </button>
       </div>
-      <span className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }

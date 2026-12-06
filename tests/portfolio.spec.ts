@@ -7,6 +7,7 @@ const routes = [
   "/projects/campus-os",
   "/projects/marketpilot-ai",
   "/experience",
+  "/photography",
   "/resume",
   "/contact",
 ];
@@ -87,7 +88,7 @@ test("keyboard skip link and responsive navigation", async ({
     await page.getByRole("button", { name: "Menu", exact: true }).click();
   }
   await page
-    .getByRole("navigation")
+    .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Projects", exact: true })
     .click();
   await expect(page).toHaveURL("/projects");
@@ -95,7 +96,7 @@ test("keyboard skip link and responsive navigation", async ({
     await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(
     page
-      .getByRole("navigation")
+      .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Projects", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });
@@ -205,7 +206,7 @@ test("résumé facts, credential status, PDF download, and project evidence", as
     page.getByRole("link", { name: /Visit MarketPilot/ }),
   ).toHaveCount(0);
   await page.goto("/contact");
-  await expect(page.getByRole("link", { name: /SAY HELLO/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /Say hello/i })).toHaveAttribute(
     "href",
     "mailto:lingeshsashi@gmail.com",
   );
@@ -263,9 +264,22 @@ test("About page music, production, and interests content", async ({
   await expect(
     page.getByRole("heading", { name: "Engineering in motion." }),
   ).toBeVisible();
+  // Interests are an editorial index; photography links to its own page.
+  const index = page.locator(".interest-index > li");
+  await expect(index).toHaveCount(5);
   await expect(
-    page.getByRole("heading", { name: "Ideas into action." }),
+    page.getByRole("heading", { name: "Entrepreneurship", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".interest-index")).toContainText(
+    "Ideas into action.",
+  );
+  const photography = index.filter({ hasText: "Photography" });
+  await expect(photography).toContainText(
+    "Exploring the relationship between light, composition, perspective, and storytelling.",
+  );
+  await photography.getByRole("link").click();
+  await expect(page).toHaveURL("/photography");
+  await page.goto("/about");
   await expect(page.getByRole("link", { name: "@2fast-m3" })).toHaveAttribute(
     "href",
     "https://www.youtube.com/@2fast-m3",
@@ -401,11 +415,8 @@ test("home hero shows identity and actions in the first viewport", async ({
   await page.goto("/");
   const viewport = page.viewportSize()!;
   for (const locator of [
-    page.locator(".hero-name"),
-    page.getByRole("heading", {
-      level: 1,
-      name: "Building useful software. Exploring what’s next.",
-    }),
+    page.getByRole("heading", { level: 1, name: "Lingesh Sashi Kumar" }),
+    page.locator(".hero-statement"),
     page.getByRole("link", { name: "View Projects" }),
     page.getByRole("link", { name: "View Résumé" }),
   ]) {
@@ -413,73 +424,61 @@ test("home hero shows identity and actions in the first viewport", async ({
     const box = (await locator.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
   }
-  await expect(page.locator(".hero-name")).toHaveText(/Lingesh\s+Sashi Kumar/);
+  await expect(page.locator(".hero-statement")).toHaveText(
+    "Building useful software. Exploring what’s next.",
+  );
   await expect(page.locator(".hero-description")).toContainText(
     "Rutgers University–New Brunswick",
   );
-  // Once the reveal finishes, every traced line rests fully drawn.
-  await page.waitForTimeout(2600);
-  for (const offset of await page
-    .locator(".car-drawing.is-hero path")
-    .evaluateAll((paths) =>
-      paths.map((p) => getComputedStyle(p).strokeDashoffset),
-    ))
-    expect(offset).toMatch(/^0(px)?$/);
+  await expect(page.locator(".spec-label")).toContainText("May 2030");
 });
 
-test("car drawings are decorative and no car photos are published", async ({
+test("car drawing is decorative and no car photos are published", async ({
   page,
 }) => {
+  await page.goto("/about");
+  const drawing = page.locator(".car-drawing");
+  await expect(drawing).toHaveCount(1);
+  await expect(drawing).toHaveAttribute("aria-hidden", "true");
   for (const route of ["/", "/about", "/contact"]) {
     await page.goto(route);
-    const drawings = page.locator(".car-drawing");
-    expect(await drawings.count(), route).toBeGreaterThan(0);
-    for (const drawing of await drawings.all())
-      await expect(drawing).toHaveAttribute("aria-hidden", "true");
     for (const src of await page
       .locator("main img")
       .evaluateAll((imgs) => imgs.map((i) => i.getAttribute("src") || "")))
       expect(src, route).not.toMatch(/m8-|cars%2F|\/cars\//);
-    for (const svg of await page.locator(".contour-rule").all())
-      await expect(svg).toHaveAttribute("aria-hidden", "true");
   }
   await expect(page.locator("footer")).toContainText("Not affiliated with BMW");
   await page.goto("/projects");
   await expect(page.locator(".project-card img")).toHaveAttribute("alt", "");
 });
 
-test("motion follows scrolling, and stops with reduced motion", async ({
-  browser,
-}) => {
-  const read = (page: import("@playwright/test").Page) =>
-    page.evaluate(() => ({
-      spin: getComputedStyle(document.querySelector(".wheel-spin")!).transform,
-      progress: getComputedStyle(document.querySelector(".scroll-progress")!)
-        .transform,
-    }));
-  const moving = await browser.newContext({ reducedMotion: "no-preference" });
-  let page = await moving.newPage();
+test("photography page, navigation, and placeholders", async ({
+  page,
+}, testInfo) => {
   await page.goto("/");
-  await page.waitForTimeout(2000);
-  const top = await read(page);
-  await page.evaluate(() =>
-    scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }),
+  if (testInfo.project.name === "mobile")
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Photography", exact: true })
+    .click();
+  await expect(page).toHaveURL("/photography");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Photography" }),
+  ).toBeVisible();
+  await expect(page.locator(".intro-statement")).toHaveText(
+    "An observation of the ordinary.",
   );
-  await page.waitForTimeout(400);
-  const scrolled = await read(page);
-  expect(scrolled.spin).not.toBe(top.spin);
-  expect(scrolled.progress).not.toBe(top.progress);
-  await moving.close();
-  const still = await browser.newContext({ reducedMotion: "reduce" });
-  page = await still.newPage();
-  await page.goto("/");
-  const before = await read(page);
-  await page.evaluate(() =>
-    scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }),
+  // No photographs are published yet: placeholders only, with no invented
+  // images, captions, or category filters.
+  await expect(page.locator(".gallery.is-placeholder")).toHaveAttribute(
+    "aria-hidden",
+    "true",
   );
-  await page.waitForTimeout(400);
-  expect(await read(page)).toEqual(before);
-  await still.close();
+  await expect(page.locator(".gallery img")).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Filter photographs" }),
+  ).toHaveCount(0);
 });
 
 test("animations do not cause layout shifts", async ({ page }) => {
@@ -540,23 +539,15 @@ test("home reveal is skipped with reduced motion and without JavaScript", async 
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await page.goto("/");
-    if ("reducedMotion" in options) {
-      // Content and image are in their resting state immediately.
+    if ("reducedMotion" in options)
       expect(
         await page
           .locator(".mask-line > span")
           .first()
           .evaluate((el) => getComputedStyle(el).animationName),
       ).toBe("none");
-      expect(
-        await page
-          .locator(".car-drawing.is-hero path")
-          .first()
-          .evaluate((el) => getComputedStyle(el).animationName),
-      ).toBe("none");
-    }
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".car-drawing.is-hero .drawing-base")).toBeVisible();
+    await expect(page.locator(".spec-label")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "View Projects" }),
     ).toBeVisible();

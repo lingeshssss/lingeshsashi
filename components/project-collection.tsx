@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ProjectCard } from "./ui";
+import { ProjectCard, pad } from "./ui";
 import { projects } from "@/lib/content";
 export function ProjectCollection() {
   const [filter, setFilter] = useState("All");
@@ -22,11 +22,11 @@ export function ProjectCollection() {
           >
             {label}{" "}
             <span>
-              {String(
+              {pad(
                 projects.filter(
                   (project) => label === "All" || project.category === label,
                 ).length,
-              ).padStart(2, "0")}
+              )}
             </span>
           </button>
         ))}
@@ -34,14 +34,15 @@ export function ProjectCollection() {
       <p className="sr-only" aria-live="polite">
         {shown.length} {shown.length === 1 ? "project" : "projects"} shown
       </p>
-      {/* Keyed by filter so each change remounts the grid and replays the
+      {/* Keyed by filter so each change remounts the catalog and replays the
           staggered reveal, giving a brief, consistent filter transition. */}
-      <div className="project-collection" data-reveal-stagger key={filter}>
+      <div className="project-catalog" data-reveal-stagger key={filter}>
         {shown.map((project) => (
           <ProjectCard
             key={project.slug}
             project={project}
             index={projects.indexOf(project)}
+            headingLevel={2}
           />
         ))}
       </div>

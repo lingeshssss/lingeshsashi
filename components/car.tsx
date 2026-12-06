@@ -32,14 +32,14 @@ function Item({ item, i }: { item: DrawingItem; i: number }) {
     />
   );
 }
-// Spokes live in unit-circle space inside the fitted rim ellipse, so the
-// scroll-linked spin rotates them correctly in perspective.
+// Spokes live in unit-circle space inside the fitted rim ellipse, so they
+// sit correctly in perspective.
 function WheelFace({ wheel, i }: { wheel: Wheel; i: number }) {
   return (
     <g
       transform={`translate(${wheel.cx} ${wheel.cy}) rotate(${wheel.angle}) scale(${wheel.rx} ${wheel.ry})`}
     >
-      <g className="wheel-spin">
+      <g>
         <circle r={1} className="wheel-bounds" />
         <path
           d={wheelSpokes}
@@ -70,46 +70,25 @@ function Lines({ view }: { view: View }) {
     </>
   );
 }
-// Decorative line drawing of the car. A second layer in the M tricolor
-// follows the pointer (wired in MotionController); scroll-linked motion and
-// the hero draw-in live in CSS and are skipped for reduced motion.
+// Decorative line drawing of the car, set as a monochrome technical figure.
+// Lines trace themselves in once revealed; reduced motion shows them drawn.
 export function CarDrawing({
   view,
-  id,
-  hero = false,
   className = "",
 }: {
   view: View;
-  id: string;
-  hero?: boolean;
   className?: string;
 }) {
   const drawing = drawings[view];
   return (
     <div
-      className={`car-drawing is-${view}${hero ? " is-hero" : ""} ${className}`}
-      data-reveal={hero ? undefined : "line"}
+      className={`car-drawing is-${view} ${className}`}
+      data-reveal="line"
       aria-hidden="true"
     >
-      <div className="drawing-panel">
-        <div className="drawing-stage">
-          <svg className="drawing-base" viewBox={drawing.viewBox}>
-            <Lines view={view} />
-          </svg>
-          <svg className="drawing-glow" viewBox={drawing.viewBox}>
-            <defs>
-              <linearGradient id={`m-${id}`} x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" style={{ stopColor: "var(--m1)" }} />
-                <stop offset="0.5" style={{ stopColor: "var(--m2)" }} />
-                <stop offset="1" style={{ stopColor: "var(--m3)" }} />
-              </linearGradient>
-            </defs>
-            <g stroke={`url(#m-${id})`}>
-              <Lines view={view} />
-            </g>
-          </svg>
-        </div>
-      </div>
+      <svg className="drawing-base" viewBox={drawing.viewBox}>
+        <Lines view={view} />
+      </svg>
     </div>
   );
 }

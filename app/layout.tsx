@@ -1,22 +1,15 @@
-import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
+import { Inter_Tight } from "next/font/google";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/ui";
 import { MotionController } from "@/components/motion";
 import "./globals.css";
-// Archivo's width axis and italic supply the condensed, forward-leaning display type;
-// IBM Plex Mono carries technical labels and numbering.
-const archivo = Archivo({
+// A neo-grotesque in the Helvetica Neue / Swiss tradition. One family carries
+// the whole hierarchy; weight, scale, and spacing do the rest.
+const interTight = Inter_Tight({
   subsets: ["latin"],
-  axes: ["wdth"],
-  style: ["normal", "italic"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: "500",
-  variable: "--font-plex-mono",
+  variable: "--font-inter-tight",
   display: "swap",
 });
 const siteUrl = process.env.SITE_URL;
@@ -37,6 +30,12 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+  ],
+};
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})()`;
 // Enables JS-dependent styles (collapsed mobile menu, scroll reveals). If the
 // app never hydrates, the failsafe restores the no-JS presentation.
@@ -49,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${plexMono.variable}`}
+      className={interTight.variable}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -64,7 +63,9 @@ export default function RootLayout({
         <MotionController />
         <Navigation />
         <main id="main" tabIndex={-1}>
-          {children}
+          {/* Route changes crossfade through the View Transitions API where
+              supported; elsewhere navigation is instant. */}
+          <ViewTransition>{children}</ViewTransition>
         </main>
         <Footer />
       </body>
