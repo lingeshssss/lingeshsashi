@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "resume:pdf": "node scripts/export-resume.mjs"
+    "resume:pdf": "node scripts/export-resume.mjs",
+    "previews": "node scripts/fetch-previews.mjs"
   },
   "repository": {
     "type": "git",

@@ -1639,6 +1639,197 @@ h2 {
 }
 
 /* ==========================================================================
+   Album quiz (an easter egg behind every album cover on About)
+   ========================================================================== */
+.quiz-trigger {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.quiz-trigger img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform var(--dur-base) var(--ease),
+    filter var(--dur-base) var(--ease);
+}
+.quiz-trigger:hover img,
+.quiz-trigger:focus-visible img {
+  transform: scale(1.05);
+  filter: brightness(0.72);
+}
+/* A small inverted label, set like the site's spec labels. */
+.quiz-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 3px var(--s-2);
+  background: var(--invert-bg);
+  color: var(--invert-text);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 6px));
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-base) var(--ease);
+  pointer-events: none;
+}
+.quiz-trigger:hover .quiz-hint,
+.quiz-trigger:focus-visible .quiz-hint {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.album-thumb .quiz-hint {
+  padding: 2px 5px;
+  font-size: 10px;
+}
+
+.quiz-body {
+  display: grid;
+  align-content: start;
+  gap: var(--s-6);
+  width: 100%;
+  max-width: 760px;
+  min-height: 0;
+  margin-inline: auto;
+  padding-block: var(--s-7);
+  overflow-y: auto;
+}
+.quiz-album {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--s-4);
+  align-items: center;
+}
+/* The album list's mobile layout pulls .album-meta up; not here. */
+.quiz-album .album-meta {
+  grid-column: auto;
+  margin-top: 0;
+}
+.quiz-album h2 {
+  font-size: var(--t-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.quiz-round {
+  display: grid;
+  gap: var(--s-5);
+}
+.quiz-player {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.quiz-player .button {
+  min-width: 148px;
+  justify-content: center;
+}
+.quiz-progress {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.quiz-progress > span {
+  position: absolute;
+  inset: -0.5px 0;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+.quiz-options {
+  border-bottom: 1px solid var(--line);
+}
+.quiz-options button {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: var(--s-4);
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-3) var(--s-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-lead);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.quiz-options button:not([aria-disabled]):hover {
+  background: var(--surface);
+}
+.quiz-options [data-state="correct"] {
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+.quiz-options [data-state="correct"] .album-number,
+.quiz-options [data-state="correct"] .label {
+  color: inherit;
+}
+.quiz-options [data-state="wrong"] > span:nth-child(2) {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+.quiz-options [aria-disabled] {
+  cursor: default;
+}
+.quiz-next {
+  justify-self: end;
+}
+.quiz-note {
+  font-size: var(--t-small);
+  color: var(--text-2);
+}
+.quiz-result {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.quiz-result > p:not(.label) {
+  max-width: 46ch;
+  font-size: var(--t-lead);
+}
+.quiz-headline {
+  font-size: clamp(56px, 9vw, 128px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: var(--track-display);
+}
+.quiz-foot {
+  gap: var(--s-4);
+  font-size: 12px;
+  color: var(--text-2);
+}
+/* Ten for ten: the whole viewer inverts into a splash. */
+.quiz[data-won] {
+  --bg: var(--invert-bg);
+  --text: var(--invert-text);
+  --text-2: color-mix(in srgb, var(--invert-text) 72%, var(--invert-bg));
+  --line: color-mix(in srgb, var(--invert-text) 24%, var(--invert-bg));
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    background-color var(--dur-slow) var(--ease),
+    color var(--dur-slow) var(--ease);
+}
+.quiz[data-won] .button.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ==========================================================================
    404
    ========================================================================== */
 .not-found {

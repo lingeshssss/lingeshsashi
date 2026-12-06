@@ -291,7 +291,8 @@ test("About page music, production, and interests content", async ({
     "href",
     "https://www.youtube.com/@2fast-m3",
   );
-  // Cover art: every album has a loaded image with alt text; no players.
+  // Cover art: every album has a loaded image with alt text; no players
+  // until a quiz is opened.
   await expect(
     page.locator(".music, .production").locator("audio, video, iframe"),
   ).toHaveCount(0);
@@ -308,9 +309,11 @@ test("About page music, production, and interests content", async ({
   await expect(page.locator(".artwork-credit")).toContainText(
     "respective artists and labels",
   );
+  // The only controls are the quiz triggers behind each cover; no links.
   await expect(
-    page.locator(".music, .production").locator("button, a"),
-  ).toHaveCount(0);
+    page.locator(".music, .production").locator("button"),
+  ).toHaveCount(14);
+  await expect(page.locator(".music, .production").locator("a")).toHaveCount(0);
   await expect(page.locator(".waveform")).toHaveAttribute(
     "aria-hidden",
     "true",
@@ -454,6 +457,115 @@ test("no car drawings or car photos are published", async ({ page }) => {
   );
   await page.goto("/projects");
   await expect(page.locator(".project-card img")).toHaveAttribute("alt", "");
+});
+
+test("album covers open a song quiz that unlocks Spotify at ten for ten", async ({
+  page,
+}) => {
+  // Never depend on Apple's servers in tests: block the preview audio and
+  // read each round's answer from the clip it loaded.
+  await page.route("https://audio-ssl.itunes.apple.com/**", (route) =>
+    route.abort(),
+  );
+  const previews = JSON.parse(
+    readFileSync("lib/previews.json", "utf8"),
+  ) as Record<
+    string,
+    { url: string; tracks: { name: string; preview: string }[] }
+  >;
+  const nameOf = new Map(
+    Object.values(previews).flatMap((a) =>
+      a.tracks.map((t) => [t.preview, t.name] as const),
+    ),
+  );
+  // Every album on the page has at least ten songs to ask about.
+  expect(Object.keys(previews)).toHaveLength(14);
+  for (const album of Object.values(previews))
+    expect(album.tracks.length).toBeGreaterThanOrEqual(10);
+
+  await page.goto("/about");
+  expect(await page.content()).not.toContain("open.spotify.com");
+  const cover = page.getByRole("button", { name: "Views: play the song quiz" });
+  await cover.scrollIntoViewIfNeeded();
+  await cover.hover();
+  await expect(cover.locator(".quiz-hint")).toHaveText("Click");
+  await expect(cover.locator(".quiz-hint")).toHaveCSS("opacity", "1");
+  await cover.click();
+  const quiz = page.getByRole("dialog", { name: "Views" });
+  await expect(quiz).toBeVisible();
+  await expect(quiz).toContainText("Previews courtesy of Apple Music");
+  await expect(
+    quiz.getByRole("link", { name: /Listen on Apple Music/ }),
+  ).toHaveAttribute("href", previews["Views"].url);
+  // A blocked preview fails gracefully; the round can still be answered.
+  await quiz.getByRole("button", { name: "Play snippet" }).click();
+  await expect(quiz.getByRole("status").first()).toContainText("couldn’t play");
+  const seen = new Set<string>();
+  for (let i = 1; i <= 10; i++) {
+    await expect(quiz.locator(".lightbox-bar .label")).toHaveText(
+      `Question ${String(i).padStart(2, "0")} / 10`,
+    );
+    const options = quiz.locator(".quiz-options button");
+    await expect(options).toHaveCount(4);
+    const answer = nameOf.get(
+      (await quiz.locator("audio").getAttribute("src")) ?? "",
+    )!;
+    expect(answer).toBeTruthy();
+    expect(seen.has(answer)).toBe(false);
+    seen.add(answer);
+    const right = options.filter({
+      has: page.getByText(answer, { exact: true }),
+    });
+    await right.click();
+    await expect(right).toHaveAttribute("data-state", "correct");
+    await quiz
+      .getByRole("button", { name: /Next question|See result/ })
+      .click();
+  }
+  await expect(quiz.getByRole("heading", { name: "Unlocked." })).toBeVisible();
+  await expect(
+    quiz.getByRole("link", { name: /Open my Spotify/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://open.spotify.com/user/31hy3czcfuymel2k7hrylvcow4hu",
+  );
+  // The splash inverts with a fade; measure contrast once it settles.
+  await expect(quiz).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await page.waitForTimeout(100);
+  const scan = await new AxeBuilder({ page })
+    .include(".quiz")
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(quiz).toHaveCount(0);
+  await expect(cover).toBeFocused();
+
+  // One wrong answer is enough to keep the profile locked.
+  await page.getByRole("button", { name: "DS2: play the song quiz" }).click();
+  const ds2 = page.getByRole("dialog", { name: "DS2" });
+  for (let i = 1; i <= 10; i++) {
+    const answer = nameOf.get(
+      (await ds2.locator("audio").getAttribute("src")) ?? "",
+    )!;
+    const options = ds2.locator(".quiz-options button");
+    const pick =
+      i === 1
+        ? options
+            .filter({ hasNot: page.getByText(answer, { exact: true }) })
+            .first()
+        : options.filter({ has: page.getByText(answer, { exact: true }) });
+    await pick.click();
+    await ds2.getByRole("button", { name: /Next question|See result/ }).click();
+  }
+  await expect(ds2.getByRole("heading", { name: "09 / 10." })).toBeVisible();
+  await expect(ds2.getByRole("link", { name: /Open my Spotify/ })).toHaveCount(
+    0,
+  );
+  await ds2.getByRole("button", { name: "Try again" }).click();
+  await expect(ds2.locator(".lightbox-bar .label")).toHaveText(
+    "Question 01 / 10",
+  );
 });
 
 test("photography gallery, filters, and lightbox", async ({
