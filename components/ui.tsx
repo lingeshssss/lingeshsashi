@@ -272,7 +272,10 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Lingesh Sashi Kumar</span>
-        <span>Independent personal site. Not affiliated with BMW.</span>
+        <span>
+          Independent personal site. Not affiliated with any vehicle
+          manufacturer.
+        </span>
       </div>
     </footer>
   );

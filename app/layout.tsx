@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
-import { Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/ui";
 import { MotionController } from "@/components/motion";
 import "./globals.css";
 // A neo-grotesque in the Helvetica Neue / Swiss tradition. One family carries
-// the whole hierarchy; weight, scale, and spacing do the rest.
-const interTight = Inter_Tight({
-  subsets: ["latin"],
+// the whole hierarchy; weight, scale, and spacing do the rest. Self-hosted
+// (Latin subset, variable weight, OFL) so builds need no font network access.
+const interTight = localFont({
+  src: "../public/fonts/inter-tight.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-inter-tight",
   display: "swap",
 });

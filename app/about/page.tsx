@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow, Connect, PageIntro, SectionHead, pad } from "@/components/ui";
-import { CarDrawing } from "@/components/car";
+import { CarDrawing, CarGallery } from "@/components/car";
 import {
   AlbumIndex,
   AlbumCovers,
@@ -105,9 +105,9 @@ export default function About() {
         </SectionHead>
         <div className="car-story-grid">
           <figure className="car-figure">
-            <CarDrawing view="threeQuarter" />
+            <CarDrawing model="m8" />
             <figcaption>
-              Fig. 01 — BMW M8 Competition Gran Coupe, line study.
+              Fig. 01 — BMW M8 Competition Gran Coupe, side-profile study.
             </figcaption>
           </figure>
           <div className="car-story-copy" data-reveal-stagger>
@@ -132,6 +132,24 @@ export default function About() {
             </div>
           </div>
         </div>
+        <section className="garage" aria-labelledby="garage-heading">
+          <header className="garage-head" data-reveal-stagger>
+            <p className="section-marker">
+              <span className="section-index">03.1</span>
+              <span>The sketchbook</span>
+            </p>
+            <h3 id="garage-heading">Different shapes. Same obsession.</h3>
+            <p className="garage-intro">
+              From the unmistakable wing of a 911 GT3 RS to the long lines of an
+              RS7, these are some of the cars that catch my eye.
+            </p>
+          </header>
+          <CarGallery />
+          <p className="garage-note">
+            Original, simplified side-profile studies. Illustrations are
+            interpretive, not manufacturer drawings or scale blueprints.
+          </p>
+        </section>
       </section>
       <section
         className="section music"
