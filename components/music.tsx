@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { Album } from "@/lib/content";
-// Decorative graphics only: no audio, no controls. Markup is deterministic so
+import { AlbumQuiz } from "@/components/album-quiz";
+// The waveform and sequencer are decorative only: no audio, no controls.
+// Album covers open the song quiz (components/album-quiz.tsx). Markup is deterministic so
 // server and client output always match.
 function step(i: number): CSSProperties {
   return { "--i": i } as CSSProperties;
@@ -72,14 +74,15 @@ export function AlbumIndex({ albums }: { albums: Album[] }) {
       {albums.map((album, i) => (
         <li key={album.title}>
           <span className="album-number">{String(i + 1).padStart(2, "0")}</span>
-          <Image
-            className="album-thumb"
-            src={album.cover}
-            alt={album.coverAlt}
-            width={160}
-            height={160}
-            sizes="(max-width: 700px) 56px, 76px"
-          />
+          <AlbumQuiz album={album} className="album-thumb">
+            <Image
+              src={album.cover}
+              alt={album.coverAlt}
+              width={160}
+              height={160}
+              sizes="(max-width: 700px) 56px, 76px"
+            />
+          </AlbumQuiz>
           <cite>{album.title}</cite>
           <span className="album-meta">
             {album.credit} · {album.year}
@@ -95,7 +98,7 @@ export function AlbumCovers({ albums }: { albums: Album[] }) {
       {albums.map((album, i) => (
         <li key={album.title} style={step(i)}>
           <figure>
-            <div className="cover-art">
+            <AlbumQuiz album={album} className="cover-art">
               <Image
                 src={album.cover}
                 alt={album.coverAlt}
@@ -103,7 +106,7 @@ export function AlbumCovers({ albums }: { albums: Album[] }) {
                 height={720}
                 sizes="(max-width: 700px) 45vw, (max-width: 1000px) 30vw, 240px"
               />
-            </div>
+            </AlbumQuiz>
             <figcaption>
               <cite>
                 {album.title}
