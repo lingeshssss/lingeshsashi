@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readdirSync, readFileSync } from "node:fs";
 const routes = [
   "/",
   "/about",
@@ -236,7 +237,7 @@ test("About page music, production, and interests content", async ({
   await expect(
     drake.getByRole("heading", { name: "Drake", exact: true }),
   ).toBeVisible();
-  await expect(drake.locator(".album-covers li")).toHaveCount(6);
+  await expect(drake.locator(".album-covers li")).toHaveCount(9);
   await expect(
     drake.locator("li").filter({ hasText: "Her Loss" }),
   ).toContainText("Drake & 21 Savage");
@@ -246,11 +247,17 @@ test("About page music, production, and interests content", async ({
     "Scorpion",
     "For All the Dogs",
     "Certified Lover Boy",
+    "Honestly, Nevermind",
+    "What a Time to Be Alive",
+    "Dark Lane Demo Tapes",
   ])
     await expect(drake.locator("cite").filter({ hasText: title })).toHaveCount(
       1,
     );
   await expect(drake).toContainText("(CLB)");
+  await expect(
+    drake.locator("li").filter({ hasText: "What a Time to Be Alive" }),
+  ).toContainText("Drake & Future · 2015");
   await expect(page.locator(".also-enjoy")).toContainText(
     "I also enjoy NAV, Metro Boomin, and Drake.",
   );
@@ -289,7 +296,7 @@ test("About page music, production, and interests content", async ({
     page.locator(".music, .production").locator("audio, video, iframe"),
   ).toHaveCount(0);
   const covers = page.locator(".music img");
-  await expect(covers).toHaveCount(11);
+  await expect(covers).toHaveCount(14);
   await page.locator(".artwork-credit").scrollIntoViewIfNeeded();
   for (const img of await covers.all()) {
     await img.scrollIntoViewIfNeeded();
@@ -433,16 +440,10 @@ test("home hero shows identity and actions in the first viewport", async ({
   await expect(page.locator(".spec-label")).toContainText("May 2030");
 });
 
-test("car drawing is decorative and no car photos are published", async ({
-  page,
-}) => {
-  await page.goto("/about");
-  const drawings = page.locator(".car-drawing");
-  await expect(drawings).toHaveCount(7);
-  for (const drawing of await drawings.all())
-    await expect(drawing).toHaveAttribute("aria-hidden", "true");
+test("no car drawings or car photos are published", async ({ page }) => {
   for (const route of ["/", "/about", "/contact"]) {
     await page.goto(route);
+    await expect(page.locator(".car-drawing"), route).toHaveCount(0);
     for (const src of await page
       .locator("main img")
       .evaluateAll((imgs) => imgs.map((i) => i.getAttribute("src") || "")))
@@ -455,7 +456,7 @@ test("car drawing is decorative and no car photos are published", async ({
   await expect(page.locator(".project-card img")).toHaveAttribute("alt", "");
 });
 
-test("photography page, navigation, and placeholders", async ({
+test("photography gallery, filters, and lightbox", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
@@ -472,21 +473,79 @@ test("photography page, navigation, and placeholders", async ({
   await expect(page.locator(".intro-statement")).toHaveText(
     "An observation of the ordinary.",
   );
-  // No photographs are published yet: placeholders only, with no invented
-  // images, captions, or category filters.
-  await expect(page.locator(".gallery.is-placeholder")).toHaveAttribute(
-    "aria-hidden",
-    "true",
+  // Every photograph renders with descriptive alt text; no placeholders.
+  const photos = page.locator(".gallery img");
+  await expect(photos).toHaveCount(11);
+  await expect(page.locator(".gallery.is-placeholder")).toHaveCount(0);
+  for (const alt of await photos.evaluateAll((imgs) =>
+    imgs.map((i) => i.getAttribute("alt") || ""),
+  ))
+    expect(alt.length).toBeGreaterThan(20);
+  // Captions carry the photographer's titles, places, and time of day.
+  const firstCaption = page.locator(".gallery figcaption").first();
+  await expect(firstCaption.locator(".photo-title")).toHaveText(
+    "1 Exchange Place",
   );
-  await expect(page.locator(".gallery img")).toHaveCount(0);
+  await expect(firstCaption.locator(".photo-meta")).toHaveText(
+    /^Day · July 2026/,
+  );
   await expect(
-    page.getByRole("group", { name: "Filter photographs" }),
-  ).toHaveCount(0);
+    page.locator(".gallery .photo-meta").filter({ hasText: "Robbinsville" }),
+  ).toHaveCount(1);
+  await expect(page.locator(".gallery .photo-title")).toHaveCount(10);
+  await expect(
+    page.getByRole("button", {
+      name: "View full screen: 1 Exchange Place, Night",
+    }),
+  ).toHaveCount(1);
+  // Filters list only categories that contain photographs.
+  const filters = page.getByRole("group", { name: "Filter photographs" });
+  await expect(filters.getByRole("button")).toHaveText([
+    /All\s*11/,
+    /Architecture\s*03/,
+    /Street\s*02/,
+    /Landscape\s*04/,
+    /Everyday observations\s*02/,
+  ]);
+  await filters.getByRole("button", { name: /Street/ }).click();
+  await expect(photos).toHaveCount(2);
+  await filters.getByRole("button", { name: /All/ }).click();
+  await expect(photos).toHaveCount(11);
+  // Lightbox: opens on the chosen frame, arrow keys step and wrap, Escape
+  // closes and returns focus to the thumbnail.
+  const first = page.locator(".gallery-open").first();
+  await first.click();
+  const viewer = page.getByRole("dialog", { name: "Photograph viewer" });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator(".lightbox-bar .label")).toHaveText("01 / 11");
+  await expect(viewer.locator("img")).toHaveAttribute(
+    "alt",
+    /city skyline across choppy water/,
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator(".lightbox-bar .label")).toHaveText("02 / 11");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(viewer.locator(".lightbox-bar .label")).toHaveText("11 / 11");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(first).toBeFocused();
+});
+
+test("committed photographs carry no EXIF or XMP metadata", () => {
+  const dir = "content/photography";
+  const files = readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f));
+  expect(files.length).toBe(11);
+  for (const file of files) {
+    const head = readFileSync(`${dir}/${file}`).subarray(0, 256 * 1024);
+    expect(head.includes("Exif\0\0"), file).toBe(false);
+    expect(head.includes("http://ns.adobe.com/xap/"), file).toBe(false);
+  }
 });
 
 test("animations do not cause layout shifts", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  for (const route of ["/", "/about", "/projects"]) {
+  for (const route of ["/", "/about", "/projects", "/photography"]) {
     await page.goto(route);
     await page.evaluate(() => {
       (window as unknown as { cls: number }).cls = 0;
@@ -555,57 +614,5 @@ test("home reveal is skipped with reduced motion and without JavaScript", async 
       page.getByRole("link", { name: "View Projects" }),
     ).toBeVisible();
     await context.close();
-  }
-});
-
-test("multi-marque sketchbook preserves vehicle and wheel proportions", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/about");
-  await expect(page.locator(".garage-study")).toHaveCount(6);
-  for (const name of [
-    "Porsche 992 911 GT3 RS",
-    "BMW M3",
-    "McLaren 720S",
-    "Audi RS7",
-    "Audi RS5",
-    "Mercedes-Benz SL 63 AMG",
-  ]) {
-    await expect(
-      page.getByRole("heading", { name, exact: true }),
-    ).toBeVisible();
-  }
-  for (const width of [320, 768, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    const geometry = await page.locator(".drawing-base").evaluateAll((svgs) =>
-      svgs.map((svg) => {
-        const box = svg.getBoundingClientRect();
-        const wheels = Array.from(svg.querySelectorAll("circle.w-main")).map(
-          (w) => {
-            const b = w.getBoundingClientRect();
-            return { width: b.width, height: b.height };
-          },
-        );
-        return {
-          width: box.width,
-          height: box.height,
-          aspect: svg.getAttribute("preserveAspectRatio"),
-          wheels,
-        };
-      }),
-    );
-    for (const drawing of geometry) {
-      expect(drawing.aspect).toBe("xMidYMid meet");
-      expect(drawing.width / drawing.height).toBeCloseTo(2.5, 1);
-      expect(drawing.wheels).toHaveLength(2);
-      for (const wheel of drawing.wheels)
-        expect(Math.abs(wheel.width - wheel.height)).toBeLessThan(0.5);
-    }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
   }
 });

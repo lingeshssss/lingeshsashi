@@ -11,40 +11,78 @@ import { Arrow, pad } from "@/components/ui";
 
 // Column placements for the asymmetric grid (12 columns on wide screens).
 // Featured frames alternate sides; supporting frames step across the grid so
-// no two rows repeat the same composition. Order in the DOM never changes.
-const featuredSlots = [
-  [1, 8],
-  [5, 8],
-] as const;
-const supportingSlots = [
-  [1, 5],
-  [7, 5],
-  [3, 4],
-  [8, 5],
-  [1, 4],
-  [6, 5],
-] as const;
-function placements(items: { featured?: boolean }[]) {
-  let f = 0;
-  let s = 0;
+// no two rows repeat the same composition. Portrait frames get narrower slots
+// so a tall image never dominates the page. Order in the DOM never changes.
+type Slot = readonly [start: number, span: number];
+const slots: Record<
+  "landscape" | "portrait",
+  { featured: Slot[]; supporting: Slot[] }
+> = {
+  landscape: {
+    featured: [
+      [1, 8],
+      [5, 8],
+    ],
+    supporting: [
+      [1, 5],
+      [7, 5],
+      [3, 4],
+      [8, 5],
+      [1, 4],
+      [6, 5],
+    ],
+  },
+  portrait: {
+    featured: [
+      [1, 6],
+      [7, 6],
+    ],
+    supporting: [
+      [2, 4],
+      [8, 4],
+      [1, 4],
+      [6, 4],
+      [9, 4],
+      [3, 4],
+    ],
+  },
+};
+type Placeable = { featured?: boolean; portrait: boolean };
+function placements(items: Placeable[]) {
+  const count = { landscape: { f: 0, s: 0 }, portrait: { f: 0, s: 0 } };
   return items.map((item) => {
+    const shape = item.portrait ? "portrait" : "landscape";
+    const set = slots[shape];
+    const n = count[shape];
     const [start, span] = item.featured
-      ? featuredSlots[f++ % featuredSlots.length]
-      : supportingSlots[s++ % supportingSlots.length];
+      ? set.featured[n.f++ % set.featured.length]
+      : set.supporting[n.s++ % set.supporting.length];
     return {
       "--start": start,
       "--span": span,
-      "--tablet-span": item.featured ? 12 : 6,
+      "--tablet-span": item.featured ? (item.portrait ? 8 : 12) : 6,
     } as CSSProperties;
   });
 }
-const sizes = (featured?: boolean) =>
-  featured
-    ? "(max-width: 700px) 100vw, (max-width: 1000px) 100vw, 66vw"
-    : "(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 42vw";
+const isPortrait = (photo: Photograph) =>
+  photo.image.height > photo.image.width;
+const sizes = ({ featured, portrait }: Placeable) => {
+  const desktop = featured ? (portrait ? 48 : 66) : portrait ? 32 : 42;
+  const tablet = featured ? (portrait ? 66 : 100) : 50;
+  return `(max-width: 700px) 100vw, (max-width: 1000px) ${tablet}vw, ${desktop}vw`;
+};
+
+// Two frames can share a title (the same place by day and night), so the
+// accessible name adds the time of day.
+const label = (photo: Photograph) =>
+  photo.title
+    ? [photo.title, photo.time].filter(Boolean).join(", ")
+    : photo.alt;
 
 function Caption({ photo }: { photo: Photograph }) {
-  const meta = [photo.location, photo.date, photo.camera].filter(Boolean);
+  const meta = [photo.location, photo.time, photo.date, photo.camera].filter(
+    Boolean,
+  );
   if (!photo.title && !meta.length && !photo.category) return null;
   return (
     <>
@@ -81,8 +119,7 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
-      const delta =
-        e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (delta)
         setActive((i) => (i === null ? i : (i + delta + count) % count));
     }
@@ -93,7 +130,12 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
   if (!photographs.length) return <GalleryPlaceholder />;
 
   const current = active === null ? null : shown[active];
-  const layout = placements(shown);
+  const layout = placements(
+    shown.map((photo) => ({
+      featured: photo.featured,
+      portrait: isPortrait(photo),
+    })),
+  );
   return (
     <>
       {categories.length > 0 && (
@@ -117,8 +159,7 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
         </div>
       )}
       <p className="sr-only" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "photograph" : "photographs"}{" "}
-        shown
+        {shown.length} {shown.length === 1 ? "photograph" : "photographs"} shown
       </p>
       <ol className="gallery" key={filter}>
         {shown.map((photo, i) => (
@@ -132,12 +173,15 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
                 type="button"
                 className="gallery-open"
                 onClick={() => setActive(i)}
-                aria-label={`View full screen: ${photo.title ?? photo.alt}`}
+                aria-label={`View full screen: ${label(photo)}`}
               >
                 <Image
                   src={photo.image}
                   alt={photo.alt}
-                  sizes={sizes(photo.featured)}
+                  sizes={sizes({
+                    featured: photo.featured,
+                    portrait: isPortrait(photo),
+                  })}
                   quality={90}
                   placeholder="blur"
                 />
@@ -216,13 +260,18 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
 // Shown while the collection is empty: empty frames in the gallery's own
 // rhythm, clearly marked as placeholders.
 function GalleryPlaceholder() {
-  const layout = placements(placeholderFrames.map((f) => ({ ...f })));
+  const layout = placements(
+    placeholderFrames.map((f) => {
+      const [w, h] = f.ratio.split("/").map(Number);
+      return { featured: f.featured, portrait: h > w };
+    }),
+  );
   return (
     <>
       <p className="gallery-note">
         <span className="label">Status</span>
-        The first photographs are being selected and will be published here.
-        The frames below mark their places.
+        The first photographs are being selected and will be published here. The
+        frames below mark their places.
       </p>
       <ol className="gallery is-placeholder" aria-hidden="true">
         {placeholderFrames.map((frame, i) => (
