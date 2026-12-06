@@ -481,6 +481,23 @@ test("photography gallery, filters, and lightbox", async ({
     imgs.map((i) => i.getAttribute("alt") || ""),
   ))
     expect(alt.length).toBeGreaterThan(20);
+  // Captions carry the photographer's titles, places, and time of day.
+  const firstCaption = page.locator(".gallery figcaption").first();
+  await expect(firstCaption.locator(".photo-title")).toHaveText(
+    "1 Exchange Place",
+  );
+  await expect(firstCaption.locator(".photo-meta")).toHaveText(
+    /^Day · July 2026/,
+  );
+  await expect(
+    page.locator(".gallery .photo-meta").filter({ hasText: "Robbinsville" }),
+  ).toHaveCount(1);
+  await expect(page.locator(".gallery .photo-title")).toHaveCount(10);
+  await expect(
+    page.getByRole("button", {
+      name: "View full screen: 1 Exchange Place, Night",
+    }),
+  ).toHaveCount(1);
   // Filters list only categories that contain photographs.
   const filters = page.getByRole("group", { name: "Filter photographs" });
   await expect(filters.getByRole("button")).toHaveText([

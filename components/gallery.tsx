@@ -14,7 +14,10 @@ import { Arrow, pad } from "@/components/ui";
 // no two rows repeat the same composition. Portrait frames get narrower slots
 // so a tall image never dominates the page. Order in the DOM never changes.
 type Slot = readonly [start: number, span: number];
-const slots: Record<"landscape" | "portrait", { featured: Slot[]; supporting: Slot[] }> = {
+const slots: Record<
+  "landscape" | "portrait",
+  { featured: Slot[]; supporting: Slot[] }
+> = {
   landscape: {
     featured: [
       [1, 8],
@@ -69,8 +72,17 @@ const sizes = ({ featured, portrait }: Placeable) => {
   return `(max-width: 700px) 100vw, (max-width: 1000px) ${tablet}vw, ${desktop}vw`;
 };
 
+// Two frames can share a title (the same place by day and night), so the
+// accessible name adds the time of day.
+const label = (photo: Photograph) =>
+  photo.title
+    ? [photo.title, photo.time].filter(Boolean).join(", ")
+    : photo.alt;
+
 function Caption({ photo }: { photo: Photograph }) {
-  const meta = [photo.location, photo.date, photo.camera].filter(Boolean);
+  const meta = [photo.location, photo.time, photo.date, photo.camera].filter(
+    Boolean,
+  );
   if (!photo.title && !meta.length && !photo.category) return null;
   return (
     <>
@@ -107,8 +119,7 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
-      const delta =
-        e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (delta)
         setActive((i) => (i === null ? i : (i + delta + count) % count));
     }
@@ -120,7 +131,10 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
 
   const current = active === null ? null : shown[active];
   const layout = placements(
-    shown.map((photo) => ({ featured: photo.featured, portrait: isPortrait(photo) })),
+    shown.map((photo) => ({
+      featured: photo.featured,
+      portrait: isPortrait(photo),
+    })),
   );
   return (
     <>
@@ -145,8 +159,7 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
         </div>
       )}
       <p className="sr-only" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "photograph" : "photographs"}{" "}
-        shown
+        {shown.length} {shown.length === 1 ? "photograph" : "photographs"} shown
       </p>
       <ol className="gallery" key={filter}>
         {shown.map((photo, i) => (
@@ -160,7 +173,7 @@ export function Gallery({ photographs }: { photographs: Photograph[] }) {
                 type="button"
                 className="gallery-open"
                 onClick={() => setActive(i)}
-                aria-label={`View full screen: ${photo.title ?? photo.alt}`}
+                aria-label={`View full screen: ${label(photo)}`}
               >
                 <Image
                   src={photo.image}
@@ -257,8 +270,8 @@ function GalleryPlaceholder() {
     <>
       <p className="gallery-note">
         <span className="label">Status</span>
-        The first photographs are being selected and will be published here.
-        The frames below mark their places.
+        The first photographs are being selected and will be published here. The
+        frames below mark their places.
       </p>
       <ol className="gallery is-placeholder" aria-hidden="true">
         {placeholderFrames.map((frame, i) => (
