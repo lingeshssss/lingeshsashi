@@ -5,6 +5,7 @@ const routes = [
   "/",
   "/about",
   "/projects",
+  "/projects/scarlet",
   "/projects/campus-os",
   "/projects/marketpilot-ai",
   "/experience",
@@ -107,7 +108,8 @@ test("project filtering, contact, print and 404", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Web applications" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.locator(".project-card").click();
+  await expect(page.locator(".project-card")).toHaveCount(2);
+  await page.locator(".project-card", { hasText: "CampusOS" }).click();
   await expect(page).toHaveURL("/projects/campus-os");
   await expect(
     page.getByRole("link", { name: "Visit CampusOS" }),
@@ -193,7 +195,7 @@ test("résumé facts, credential status, PDF download, and project evidence", as
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.goto("/projects");
-  await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".project-card")).toHaveCount(3);
   await page.getByRole("button", { name: "AI applications" }).click();
   await expect(page.locator(".project-card")).toHaveCount(1);
   await page.locator(".project-card").click();
@@ -689,6 +691,53 @@ test("animations do not cause layout shifts", async ({ page }) => {
   }
 });
 
+test("Scarlet project page documents only supplied facts", async ({ page }) => {
+  await page.goto("/projects");
+  await page.locator(".project-card", { hasText: "Scarlet" }).click();
+  await expect(page).toHaveURL("/projects/scarlet");
+  const main = page.locator("main");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Scarlet");
+  for (const heading of [
+    "The problem",
+    "Key features",
+    "Engineering highlights",
+    "Fitting in 10 ms of CPU",
+    "Reliability safeguards",
+    "Outcomes & evidence",
+  ])
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  await expect(main).toContainText("~7 ms per cron run");
+  await expect(main).toContainText("14 alerts sent, 0 failed");
+  await expect(main).toContainText(
+    "handed to Apple’s push service within ~3 s",
+  );
+  await expect(main).toContainText("not affiliated with Rutgers");
+  // Device arrival time was never measured, and there is no public link.
+  await expect(main).not.toContainText(/arrives? within/i);
+  await expect(page.locator(".detail-body")).toContainText("No public link");
+  await expect(page.getByRole("link", { name: /Visit Scarlet/ })).toHaveCount(
+    0,
+  );
+});
+
+test("hero name descenders are not clipped", async ({ page }) => {
+  // Measure the settled layout, not the title's rise-in animation.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const line = page.locator(".hero-name .mask-line").first();
+  // The text's content box (the font's full ascent and descent, so the
+  // g's descender) must sit inside the line's clipping box.
+  const [glyph, mask] = await line.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.firstElementChild!);
+    return [
+      range.getBoundingClientRect().bottom,
+      el.getBoundingClientRect().bottom,
+    ];
+  });
+  expect(glyph).toBeLessThanOrEqual(mask);
+});
+
 test("project filter transition settles with visible cards", async ({
   page,
 }) => {
@@ -698,7 +747,7 @@ test("project filter transition settles with visible cards", async ({
   await expect(page.locator(".project-card")).toHaveCount(1);
   await expect(page.locator(".project-card")).toHaveCSS("opacity", "1");
   await page.getByRole("button", { name: "All" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".project-card")).toHaveCount(3);
   for (const card of await page.locator(".project-card").all())
     await expect(card).toHaveCSS("opacity", "1");
 });

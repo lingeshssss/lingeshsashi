@@ -533,7 +533,11 @@ h2 {
   display: block;
   overflow: clip;
   overflow-clip-margin: 0.12em;
-  padding-bottom: 0.04em;
+  /* Room for descenders (g, j, p, y) inside the mask; the negative margin
+     keeps the line spacing set by line-height. Safari ignores
+     overflow-clip-margin, so the padding does the real work. */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.2em;
 }
 .mask-line > span {
   display: inline-block;
@@ -565,7 +569,7 @@ h2 {
   margin-top: clamp(32px, 5vw, 72px);
   font-size: var(--t-name);
   font-weight: 500;
-  line-height: 0.9;
+  line-height: 0.98;
   letter-spacing: var(--track-display);
 }
 /* The specification label beside the name. */
@@ -852,6 +856,29 @@ h2 {
 }
 .feature-list li > span {
   padding-top: 4px;
+}
+/* Engineering highlights: titled subsections, each a short note and list. */
+.engineering {
+  display: grid;
+  gap: var(--s-7);
+}
+.engineering > div {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-strong);
+}
+.engineering h3 {
+  font-size: var(--t-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.engineering .feature-list {
+  margin-top: var(--s-2);
+}
+.engineering .feature-list li {
+  font-size: 15px;
+  line-height: 1.55;
 }
 .project-evidence {
   display: grid;
@@ -2006,7 +2033,7 @@ h2 {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(0.4em);
+    transform: translateY(0.7em);
   }
 }
 @keyframes fade {

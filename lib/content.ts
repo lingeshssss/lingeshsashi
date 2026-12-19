@@ -50,7 +50,136 @@ export const profile = {
     },
   ],
 };
-export const projects = [
+// A catalog entry. `engineering` and `results` are optional deeper sections
+// for projects documented beyond the résumé; `caption` describes the figure.
+export type Project = {
+  slug: string;
+  title: string;
+  category: string;
+  label: string;
+  year: string;
+  description: string;
+  summary: string;
+  problem: string;
+  role: string;
+  technologies: string[];
+  scope: string[];
+  built: string;
+  approach: string;
+  engineering?: { title: string; body: string; points?: string[] }[];
+  outcome: string;
+  results?: string[];
+  note: string;
+  caption?: string;
+  repository: string | null;
+  demo: string | null;
+  screenshot: string | null;
+  screenshotAlt: string | null;
+};
+export const projects: Project[] = [
+  {
+    slug: "scarlet",
+    title: "Scarlet",
+    category: "Web applications",
+    label: "Live · invite-only",
+    year: "2026",
+    description:
+      "A free, invite-only iPhone web app that alerts Rutgers students the moment a closed course section opens up.",
+    summary:
+      "Scarlet watches the sections you care about and sends a push notification to your iPhone when a seat opens, even when the app is closed and the phone is locked, so you can register in WebReg right away. It runs on Cloudflare’s free tier for $0 a month.",
+    problem:
+      "Popular Rutgers sections fill up, and seats open at random times when other students drop. Checking the schedule by hand means missing openings. Scarlet does the checking and tells you the moment a seat is free.",
+    role: "Solo: design, build, testing, deployment",
+    technologies: [
+      "Cloudflare Workers",
+      "D1/SQLite",
+      "Serverless",
+      "PWA",
+      "Web Push",
+      "JavaScript",
+      "GitHub Actions",
+      "Playwright",
+    ],
+    scope: [
+      "Installable iPhone app (Progressive Web App) with a native iOS look and feel: Watchlist, Search, Activity, and Settings tabs, bottom sheets, and light and dark mode",
+      "Search the full catalog by course name, course code, section index, or instructor; browse by subject; filter by day, time, and open or closed status",
+      "Watch one section, several, or a whole course (optionally filtered by instructor); pause, resume, and remove watches",
+      "Push notifications for openings, with one-tap copy of the section index and a direct WebReg link",
+      "A clear status on every watch: Open, Closed, Monitoring, Paused, Unknown, Stale, or Delivery failed. A section only shows as Open if a successful check confirmed it less than 3 minutes ago",
+      "Activity history of openings and alerts",
+      "Invite-only accounts with no passwords: an invite link to join, a recovery code, and short-lived codes to link more devices. Users can sign out other sessions and delete their account",
+      "Admin dashboard: monitor health, Rutgers response times, free-tier usage against limits, invites, users, recent openings, and a clearly labelled simulated-opening test that can never be mistaken for real availability",
+    ],
+    built:
+      "I designed, built, tested, and deployed Scarlet on my own in December 2026, using Claude Code for AI pair programming. It is a Progressive Web App with a vanilla JavaScript front end (no framework, no build step) on a serverless Cloudflare back end: Workers, D1, Cron Triggers, and Web Push. It is in daily use by me and a friend.",
+    approach:
+      "A cron trigger runs every minute and checks Rutgers’ public open-sections endpoint twice, every 30 seconds, matching Rutgers’ own 30-second cache. Each check makes one request per campus no matter how many people are watching, to stay polite to Rutgers; each response lists about 12,000 open section numbers. Changes for watched sections become openings, alerts, and queued notifications.",
+    engineering: [
+      {
+        title: "Fitting in 10 ms of CPU",
+        body: "Cloudflare’s free plan allows 10 ms of CPU per invocation. The first deploy measured 24–36 ms per cron run, so I profiled the poll path and cut it down:",
+        points: [
+          "Each Rutgers check runs in its own invocation over a service binding (WorkerEntrypoint RPC)",
+          "The response is validated with a single native regex pass",
+          "Only suspicious responses are hashed",
+          "The full open list is stored at most every ~2 minutes",
+          "Measured in production afterwards: ~7 ms per cron run and 4–6 ms per check",
+        ],
+      },
+      {
+        title: "Reliability safeguards",
+        body: "A glitch at Rutgers must never turn into a wave of false alerts, and a retry must never send one twice.",
+        points: [
+          "A distributed lease prevents overlapping runs, and every write is fenced so a stale run can’t overwrite newer data",
+          "Each check’s state changes, opening events, and notification queue are written in one atomic database batch, with idempotency keys so retries never create duplicate alerts",
+          "Failed or suspicious responses (empty, or sudden huge drops or spikes) never change state; they are held until confirmed four times in a row",
+          "Timeouts, retries, exponential backoff, and Rutgers’ Retry-After header are all honoured",
+        ],
+      },
+      {
+        title: "Notifications",
+        body: "Alerts go through a durable outbox. Each push is encrypted per RFC 8291 and signed with VAPID, sent in small parallel batches, retried with backoff, and expired after 15 minutes. Dead subscriptions are disabled automatically, and delivery retries run on every cycle, even when Rutgers is down.",
+      },
+      {
+        title: "A 20 MB catalog on a free tier",
+        body: "Rutgers’ full catalog is a 20 MB JSON file, too big to parse within the Worker’s free-tier CPU limit. A daily GitHub Actions job parses it instead and writes only the rows that changed (about 16,000 sections across 2 terms and 3 campuses). It also builds a compressed client catalog of about 1.4 MB in versioned chunks, which phones download once and search locally, so search is instant and costs no server reads.",
+      },
+      {
+        title: "Security",
+        body: "No Rutgers credentials are ever collected, and the app never automates registration.",
+        points: [
+          "HttpOnly __Host- session cookies, with only hashed tokens stored",
+          "CSRF protection: an Origin check plus a required custom header",
+          "A strict Content Security Policy and rate limiting",
+          "An allow-list of push-service hosts to prevent server-side request forgery",
+          "Protection against moving one device’s notifications to another account",
+        ],
+      },
+      {
+        title: "Testing and CI",
+        body: "GitHub Actions runs lint, a secret scan, every test, a production build check, and a dependency audit on every push.",
+        points: [
+          "16 unit tests (node:test)",
+          "9 integration scenarios that run the real Worker locally against a fake Rutgers server and a fake push service that decrypts and verifies every notification",
+          "2 end-to-end UI tests in WebKit with iPhone emulation (Playwright)",
+        ],
+      },
+    ],
+    outcome:
+      "Scarlet is live on Cloudflare’s free tier at $0 a month. In its first week in production (December 12–18, 2026) it was in daily use by me and a friend.",
+    results: [
+      "Caught 11 real seat openings, including General Chemistry, and delivered the alerts to my iPhone while the app was closed",
+      "14 alerts sent, 0 failed, 0 retries needed",
+      "Alerts handed to Apple’s push service within ~3 s of detecting an opening (0.4–2.8 s, 1.7 s on average; measured on the server, not on the phone)",
+    ],
+    note: "Independent student project, not affiliated with Rutgers University. Scarlet is invite-only and its repository is private, so there is no public link. Details come from the project’s documentation and production logs.",
+    caption:
+      "Typographic plate. Scarlet is invite-only, so no public screenshot is shown.",
+    repository: null,
+    demo: null,
+    screenshot: null,
+    screenshotAlt: null,
+  },
   {
     slug: "campus-os",
     title: "CampusOS",
@@ -79,12 +208,13 @@ export const projects = [
     outcome:
       "The résumé documents an implementation spanning six academic workflows. No usage, performance, or adoption metrics have been supplied.",
     note: "Implementation details are drawn from my résumé. The public sign-in page was reviewed; authenticated workflows and source code have not been independently tested for this portfolio.",
-    repository: null as string | null,
-    demo: "https://www.campusos.dev" as string | null,
-    screenshot: "/campusos-sign-in.webp" as string | null,
+    repository: null,
+    demo: "https://www.campusos.dev",
+    screenshot: "/campusos-sign-in.webp",
     screenshotAlt:
-      "CampusOS public sign-in page, with a green introductory panel and email and Google sign-in options" as
-        string | null,
+      "CampusOS public sign-in page, with a green introductory panel and email and Google sign-in options",
+    caption:
+      "CampusOS public sign-in page. Authenticated app features are outside the scope of this preview.",
   },
   {
     slug: "marketpilot-ai",
@@ -112,10 +242,12 @@ export const projects = [
     outcome:
       "The résumé records the assistant and predictive-insight layer. No trading performance, recommendation accuracy, or financial returns are claimed.",
     note: "This overview is based on my résumé. The supplied deployment requires Vercel access, so a public demo and application screenshots are not available here.",
-    repository: null as string | null,
-    demo: null as string | null,
-    screenshot: null as string | null,
-    screenshotAlt: null as string | null,
+    caption:
+      "Typographic plate. The deployment is access-restricted, so no public screenshot is shown.",
+    repository: null,
+    demo: null,
+    screenshot: null,
+    screenshotAlt: null,
   },
 ];
 export const experience = [
