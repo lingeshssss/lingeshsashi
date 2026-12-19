@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { ViewTransition } from "react";
 import localFont from "next/font/local";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/ui";
@@ -66,9 +65,10 @@ export default function RootLayout({
         <MotionController />
         <Navigation />
         <main id="main" tabIndex={-1}>
-          {/* Route changes crossfade through the View Transitions API where
-              supported; elsewhere navigation is instant. */}
-          <ViewTransition>{children}</ViewTransition>
+          {/* No route crossfade: capturing full-page snapshots stalled
+              navigation for 80–100 ms. Each page's own entrance motion
+              (title rise, fades) carries the change instead. */}
+          {children}
         </main>
         <Footer />
       </body>

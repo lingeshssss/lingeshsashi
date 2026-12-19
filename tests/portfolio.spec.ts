@@ -458,7 +458,11 @@ test("no car drawings or car photos are published", async ({ page }) => {
     "Not affiliated with any vehicle manufacturer",
   );
   await page.goto("/projects");
-  await expect(page.locator(".project-card img")).toHaveAttribute("alt", "");
+  // Card visuals are decorative; the project title names the link.
+  const cardImages = page.locator(".project-card img");
+  await expect(cardImages).toHaveCount(2);
+  for (const img of await cardImages.all())
+    await expect(img).toHaveAttribute("alt", "");
 });
 
 test("album covers open a song quiz that unlocks Spotify at ten for ten", async ({
@@ -715,6 +719,18 @@ test("Scarlet project page documents only supplied facts", async ({ page }) => {
   // Device arrival time was never measured, and there is no public link.
   await expect(main).not.toContainText(/arrives? within/i);
   await expect(page.locator(".detail-body")).toContainText("No public link");
+  // The four app screens replace the empty plate, each loaded with alt text.
+  const screens = page.locator(".project-screens img");
+  await expect(screens).toHaveCount(4);
+  for (const img of await screens.all()) {
+    await expect(img).toHaveAttribute("alt", /^Scarlet /);
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(page.locator(".project-figure .is-plate")).toHaveCount(0);
+  // Cropped to the app: the deployment's address is never published.
+  expect(await page.content()).not.toContain("workers.dev");
   await expect(page.getByRole("link", { name: /Visit Scarlet/ })).toHaveCount(
     0,
   );

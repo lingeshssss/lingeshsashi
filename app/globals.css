@@ -796,6 +796,20 @@ h2 {
 .project-figure {
   margin-top: clamp(56px, 7vw, 96px);
 }
+/* App screens, shown side by side like a contact sheet. */
+.project-screens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.project-screens li {
+  display: grid;
+  gap: var(--s-3);
+}
+.project-screens .project-visual {
+  aspect-ratio: 1380 / 1436;
+  background: #000;
+}
 .project-figure figcaption {
   display: flex;
   gap: var(--s-4);
@@ -2020,15 +2034,6 @@ h2 {
   .lightbox-figure {
     animation: fade var(--dur-base) var(--ease);
   }
-  /* Route changes: a brief crossfade (View Transitions API). */
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: var(--dur-base);
-    animation-timing-function: var(--ease);
-  }
-  ::view-transition-group(*) {
-    animation-duration: var(--dur-base);
-  }
 }
 @keyframes rise {
   from {
@@ -2049,11 +2054,6 @@ h2 {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 
@@ -2116,6 +2116,9 @@ h2 {
   }
 }
 @media (max-width: 1000px) {
+  .project-screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .hero-name {
     grid-column: 1 / -1;
   }
