@@ -3,7 +3,7 @@ import { Connect, PageIntro } from "@/components/ui";
 import { ProjectCollection } from "@/components/project-collection";
 export const metadata: Metadata = {
   description:
-    "Explore CampusOS and MarketPilot AI, projects spanning full-stack development and AI-assisted market analysis.",
+    "Explore Scarlet, CampusOS, and MarketPilot AI: projects spanning serverless web apps, full-stack development, and AI-assisted market analysis.",
   title: "Projects",
   ...(process.env.SITE_URL ? { alternates: { canonical: "/projects" } } : {}),
 };
@@ -25,8 +25,9 @@ export default function Projects() {
       <section className="section projects-section" aria-label="Project list">
         <ProjectCollection />
         <p className="editorial-note">
-          Implementation details come from my résumé. Each project page
-          identifies the scope of its public preview and independent review.
+          Implementation details come from my résumé and project documentation.
+          Each project page identifies its sources and the scope of its public
+          preview.
         </p>
       </section>
       <Connect />

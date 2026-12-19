@@ -32,13 +32,44 @@ export default async function Project({
   const index = projects.indexOf(p);
   const number = pad(index + 1);
   const next = projects[(index + 1) % projects.length];
-  const sections = [
-    ["Purpose", "The problem", p.problem],
-    ["Implementation", "What I built", p.built],
-    ["Scope", "Key features", null],
-    ["Method", "Technical approach", p.approach],
-    ["Evidence", "Outcomes & evidence", p.outcome],
-  ] as const;
+  const list = (items: string[]) => (
+    <ol className="feature-list">
+      {items.map((s, j) => (
+        <li key={s}>
+          <span>{pad(j + 1)}</span>
+          {s}
+        </li>
+      ))}
+    </ol>
+  );
+  const sections: [label: string, heading: string, body: React.ReactNode][] = [
+    ["Purpose", "The problem", <p key="p">{p.problem}</p>],
+    ["Implementation", "What I built", <p key="p">{p.built}</p>],
+    ["Scope", "Key features", list(p.scope)],
+    ["Method", "Technical approach", <p key="p">{p.approach}</p>],
+  ];
+  if (p.engineering)
+    sections.push([
+      "Engineering",
+      "Engineering highlights",
+      <div className="engineering" key="e">
+        {p.engineering.map((item) => (
+          <div key={item.title}>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            {item.points && list(item.points)}
+          </div>
+        ))}
+      </div>,
+    ]);
+  sections.push([
+    "Evidence",
+    "Outcomes & evidence",
+    <>
+      <p>{p.outcome}</p>
+      {p.results && list(p.results)}
+    </>,
+  ]);
   return (
     <>
       <section className="page-intro detail-intro">
@@ -81,9 +112,10 @@ export default async function Project({
         />
         <figcaption>
           <span className="label">Fig. {number}</span>
-          {p.screenshot
-            ? "CampusOS public sign-in page. Authenticated app features are outside the scope of this preview."
-            : "Typographic plate. The deployment is access-restricted, so no public screenshot is shown."}
+          {p.caption ??
+            (p.screenshot
+              ? `${p.title} public screenshot.`
+              : "Typographic plate. No public screenshot is available.")}
         </figcaption>
       </figure>
       <section className="section detail-body">
@@ -138,18 +170,7 @@ export default async function Project({
                 <span>{label}</span>
               </p>
               <h2>{heading}</h2>
-              {body ? (
-                <p>{body}</p>
-              ) : (
-                <ol className="feature-list">
-                  {p.scope.map((s, j) => (
-                    <li key={s}>
-                      <span>{pad(j + 1)}</span>
-                      {s}
-                    </li>
-                  ))}
-                </ol>
-              )}
+              {body}
             </section>
           ))}
           <p className="project-evidence">
@@ -160,7 +181,9 @@ export default async function Project({
       </section>
       <nav className="next-project" aria-label="Next project">
         <Link href={`/projects/${next.slug}`}>
-          <span className="label">Next — No. {pad(projects.indexOf(next) + 1)}</span>
+          <span className="label">
+            Next — No. {pad(projects.indexOf(next) + 1)}
+          </span>
           <span className="next-title">
             {next.title} <Arrow />
           </span>
