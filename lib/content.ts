@@ -71,6 +71,8 @@ export type Project = {
   results?: string[];
   note: string;
   caption?: string;
+  /** App screenshots shown as a strip on the project page. */
+  screens?: { src: string; label: string; alt: string }[];
   repository: string | null;
   demo: string | null;
   screenshot: string | null;
@@ -172,13 +174,36 @@ export const projects: Project[] = [
       "14 alerts sent, 0 failed, 0 retries needed",
       "Alerts handed to Apple’s push service within ~3 s of detecting an opening (0.4–2.8 s, 1.7 s on average; measured on the server, not on the phone)",
     ],
-    note: "Independent student project, not affiliated with Rutgers University. Scarlet is invite-only and its repository is private, so there is no public link. Details come from the project’s documentation and production logs.",
+    note: "Independent student project, not affiliated with Rutgers University. Scarlet is invite-only and its repository is private, so there is no public link; the screenshots are from my own account. Details come from the project’s documentation and production logs.",
     caption:
-      "Typographic plate. Scarlet is invite-only, so no public screenshot is shown.",
+      "Scarlet’s four tabs, captured from my own account in a desktop browser. The app is invite-only, so these screenshots are the public preview.",
+    screens: [
+      {
+        src: "/projects/scarlet/watchlist.png",
+        label: "Watchlist",
+        alt: "Scarlet Watchlist tab in dark mode: General Chemistry sections with their index numbers, instructor and meeting times, each marked Closed, under a Monitoring status checked 44 seconds ago",
+      },
+      {
+        src: "/projects/scarlet/search.png",
+        label: "Search",
+        alt: "Scarlet Search tab: a search field for course, code, index or instructor, filter chips for subject, open or closed status and days, and a list of subjects to browse",
+      },
+      {
+        src: "/projects/scarlet/activity.png",
+        label: "Activity",
+        alt: "Scarlet Activity tab listing alerts, including two General Chemistry seat openings on December 18 sent to 2 of 2 devices, and several test notifications",
+      },
+      {
+        src: "/projects/scarlet/settings.png",
+        label: "Settings",
+        alt: "Scarlet Settings tab: seat alerts turned on, options to send a test notification or turn alerts off, and the devices receiving alerts",
+      },
+    ],
     repository: null,
     demo: null,
-    screenshot: null,
-    screenshotAlt: null,
+    screenshot: "/projects/scarlet/watchlist.png",
+    screenshotAlt:
+      "Scarlet Watchlist tab in dark mode, showing General Chemistry sections being monitored",
   },
   {
     slug: "campus-os",

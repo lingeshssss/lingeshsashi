@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/content";
 import { Arrow, Connect, ProjectVisual, pad } from "@/components/ui";
@@ -105,11 +106,33 @@ export default async function Project({
         </div>
       </section>
       <figure className="project-figure" data-reveal="image">
-        <ProjectVisual
-          project={p}
-          sizes="(max-width: 700px) 100vw, 1200px"
-          priority
-        />
+        {p.screens ? (
+          <ol className="project-screens">
+            {p.screens.map((screen, i) => (
+              <li key={screen.src}>
+                <div className="project-visual has-screenshot">
+                  <Image
+                    src={screen.src}
+                    alt={screen.alt}
+                    width={1380}
+                    height={1436}
+                    sizes="(max-width: 1000px) 50vw, 25vw"
+                    priority={i === 0}
+                  />
+                </div>
+                <span className="label">
+                  {String.fromCharCode(65 + i)} — {screen.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ProjectVisual
+            project={p}
+            sizes="(max-width: 700px) 100vw, 1200px"
+            priority
+          />
+        )}
         <figcaption>
           <span className="label">Fig. {number}</span>
           {p.caption ??
