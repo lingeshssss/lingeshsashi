@@ -74,7 +74,7 @@ Edit `lib/content.ts`. `missingContent` is a private editorial checklist (never 
 
 ### Public résumé PDF
 
-`public/lingesh-sashi-kumar-resume.pdf` is the owner’s uploaded PDF résumé with the phone number removed by true redaction (the text is deleted, not covered) and the contact line re-set as “email | New Brunswick, NJ”. All other content is unchanged. The PDF lists certifications by earned date only; the HTML résumé page continues to show active/expired status.
+`public/lingesh-sashi-kumar-resume.pdf` is the owner’s uploaded PDF résumé (December 2026 version) with the phone number removed by true redaction (the text is deleted, not covered). The contact line is re-set in the same Times face and size as “email | lingeshsashi.com | LinkedIn | github.com/lingeshssss | New Brunswick, NJ”, with its links recreated. All other content is unchanged. The PDF lists certifications by earned date only; the HTML résumé page continues to show active/expired status.
 
 To replace it with a newer résumé, redact the phone number before committing, or ask an assistant to do so. Confirm with `pdftotext` or a text search that no phone number remains.
 
