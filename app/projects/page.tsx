@@ -3,7 +3,7 @@ import { Connect, PageIntro } from "@/components/ui";
 import { ProjectCollection } from "@/components/project-collection";
 export const metadata: Metadata = {
   description:
-    "Explore Scarlet, CampusOS, and MarketPilot AI: projects spanning serverless web apps, full-stack development, and AI-assisted market analysis.",
+    "Explore Scarlet, InternMatch AI, CampusOS, and MarketPilot AI: projects spanning serverless web apps, internship matching, full-stack development, and AI-assisted market analysis.",
   title: "Projects",
   ...(process.env.SITE_URL ? { alternates: { canonical: "/projects" } } : {}),
 };

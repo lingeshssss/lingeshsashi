@@ -1,5 +1,6 @@
-// Sources: owner-provided résumé DOCX, portfolio brief, credential screenshot,
-// and the previously inspected CampusOS public sign-in page. No private contact data.
+// Sources: owner-provided résumé (December 2026 PDF; earlier DOCX), portfolio
+// brief, credential screenshot, the CampusOS public sign-in page, and project
+// documentation (Scarlet, InternMatch AI). No private contact data.
 export const profile = {
   name: "Lingesh Sashi Kumar",
   shortName: "Lingesh",
@@ -19,21 +20,33 @@ export const profile = {
   resumePdf: "/lingesh-sashi-kumar-resume.pdf",
   credentialsUrl:
     "https://learn.microsoft.com/en-us/users/lingeshsashikumar-4285/credentials/certifications",
-  skills: ["Java", "Python", "SQL", "React", "Node.js", "Azure", "Git"],
+  skills: ["Java", "Python", "SQL", "JavaScript", "React", "Next.js", "Azure"],
   skillGroups: [
     {
-      title: "Languages & development",
-      items: ["Java", "Python", "SQL", "React", "Node.js"],
+      title: "Languages",
+      items: ["Java", "Python", "SQL", "JavaScript"],
     },
     {
-      title: "Cloud, AI & tools",
+      title: "Frameworks & tools",
+      items: [
+        "React",
+        "Next.js",
+        "Node.js",
+        "FastAPI",
+        "Git",
+        "GitHub Actions",
+        "Playwright",
+        "Docker",
+        "Claude Code",
+      ],
+    },
+    {
+      title: "Cloud & AI",
       items: [
         "Microsoft Azure",
+        "Cloudflare Workers",
         "Claude API",
         "Prompt Engineering",
-        "Git",
-        "Android Studio",
-        "VS Code",
       ],
     },
     {
@@ -44,8 +57,7 @@ export const profile = {
         "Risk Analysis",
         "Security Compliance",
         "IAM",
-        "Incident Response Fundamentals",
-        "Cloud Security Fundamentals",
+        "Incident Response",
       ],
     },
   ],
@@ -70,6 +82,8 @@ export type Project = {
   outcome: string;
   results?: string[];
   note: string;
+  /** The project's bullets on the résumé page, as on the PDF résumé. */
+  resume?: string[];
   caption?: string;
   /** App screenshots shown as a strip on the project page. */
   screens?: { src: string; label: string; alt: string }[];
@@ -175,6 +189,12 @@ export const projects: Project[] = [
       "Alerts handed to Apple’s push service within ~3 s of detecting an opening (0.4–2.8 s, 1.7 s on average; measured on the server, not on the phone)",
     ],
     note: "Independent student project, not affiliated with Rutgers University. Scarlet is invite-only and its repository is private, so there is no public link; the screenshots are from my own account. Details come from the project’s documentation and production logs.",
+    resume: [
+      "Built and deployed a serverless web app that sends iPhone push alerts when closed Rutgers course sections open, checking every 30 seconds across about 12,000 open sections per campus",
+      "Caught 11 real seat openings in its first production week, with 14 of 14 alerts sent successfully and handed to Apple’s push service in 1.7 seconds on average",
+      "Profiled and cut CPU time per scheduled run from 24–36 ms to about 7 ms, keeping the app within a 10 ms limit and at $0/month hosting",
+      "Set up CI to run unit, integration, and end-to-end tests, a secret scan, and a dependency audit on every push",
+    ],
     caption:
       "Scarlet’s four tabs, captured from my own account in a desktop browser. The app is invite-only, so these screenshots are the public preview.",
     screens: [
@@ -204,6 +224,51 @@ export const projects: Project[] = [
     screenshot: "/projects/scarlet/watchlist.png",
     screenshotAlt:
       "Scarlet Watchlist tab in dark mode, showing General Chemistry sections being monitored",
+  },
+  {
+    slug: "internmatch-ai",
+    title: "InternMatch AI",
+    category: "AI applications",
+    label: "In development",
+    year: "2026",
+    description:
+      "A full-stack app that finds internship postings, scores them against your profile, and quotes the exact text behind every result.",
+    summary:
+      "InternMatch AI gathers internship postings from public job feeds, scores each one against a user’s skills, preferred titles, and locations, and checks the eligibility rules each posting states.",
+    problem:
+      "Internship postings state eligibility rules, such as graduation dates, GPA minimums, and work authorization, inside long descriptions. InternMatch AI checks those rules against a user’s profile and shows the exact posting text behind each result, so a match can be checked rather than taken on trust.",
+    role: "Developer",
+    technologies: [
+      "Python",
+      "FastAPI",
+      "Next.js",
+      "SQLite/PostgreSQL",
+      "Docker",
+    ],
+    scope: [
+      "Gathers internship postings from public job feeds",
+      "Scores each posting against a user’s skills, preferred titles, and locations",
+      "Checks the graduation-date, GPA, and work-authorization rules stated in each posting",
+      "Quotes the exact posting text behind each result",
+      "Marks each requirement as pass, fail, or unknown; missing facts stay unknown instead of being guessed",
+    ],
+    built:
+      "I built a full-stack app with a Python and FastAPI back end and a Next.js front end that gathers internship postings from public job feeds, scores each one against a user’s profile, and checks the eligibility rules each posting states, quoting the text behind every result.",
+    approach:
+      "The back end is Python and FastAPI on SQLite or PostgreSQL, with a Next.js interface and Docker for local services. Each eligibility requirement is evaluated separately as pass, fail, or unknown, and every result keeps the exact posting text it came from.",
+    outcome:
+      "The project is a working development build; its documentation notes it is not yet a completed production platform. No usage or matching-accuracy metrics are claimed.",
+    note: "Details come from my résumé and the project’s public repository documentation. The hosted deployment needs further configuration, so no public demo or screenshots are shown.",
+    resume: [
+      "Built a full-stack app that gathers internship postings from public job feeds and scores each one against a user’s skills, preferred titles, and locations",
+      "Checks graduation date, GPA, and work authorization rules in each posting and quotes the exact text behind each result",
+    ],
+    caption:
+      "Typographic plate. No public demo or screenshot is available yet.",
+    repository: null,
+    demo: null,
+    screenshot: null,
+    screenshotAlt: null,
   },
   {
     slug: "campus-os",
@@ -238,6 +303,10 @@ export const projects: Project[] = [
     screenshot: "/campusos-sign-in.webp",
     screenshotAlt:
       "CampusOS public sign-in page, with a green introductory panel and email and Google sign-in options",
+    resume: [
+      "Combined six academic workflows in one full-stack web app, including class scheduling, deadline tracking, calendar sync, textbook price comparison, and grade forecasting",
+      "Engineered pipelines that turn natural-language input and syllabi into assignments, grading schemas, and .ics exports",
+    ],
     caption:
       "CampusOS public sign-in page. Authenticated app features are outside the scope of this preview.",
   },
@@ -267,6 +336,9 @@ export const projects: Project[] = [
     outcome:
       "The résumé records the assistant and predictive-insight layer. No trading performance, recommendation accuracy, or financial returns are claimed.",
     note: "This overview is based on my résumé. The supplied deployment requires Vercel access, so a public demo and application screenshots are not available here.",
+    resume: [
+      "Built a personal AI assistant that analyzes real-time and historical market data to generate buy/sell recommendations",
+    ],
     caption:
       "Typographic plate. The deployment is access-restricted, so no public screenshot is shown.",
     repository: null,
@@ -283,10 +355,9 @@ export const experience = [
     organization: "Codestax",
     dates: "Feb 2026 – Apr 2026",
     description:
-      "Helped improve and simplify the end-user experience of an AI-powered application through iterative testing and design feedback.",
+      "Improved and simplified the end-user experience of an AI-powered application through iterative testing and design feedback.",
     bullets: [
-      "Contributed to improving and simplifying the end-user experience of an AI-powered application during a three-month internship.",
-      "Used iterative testing and design feedback to support user-experience improvements.",
+      "Improved and simplified the end-user experience of an AI-powered application through iterative testing and design feedback.",
     ],
   },
   {
@@ -299,8 +370,8 @@ export const experience = [
     description:
       "Researched government-network vulnerabilities and emerging public-sector threats, documenting findings to support risk assessment and incident response readiness.",
     bullets: [
-      "Researched and analyzed security vulnerabilities across government networks and systems, supporting statewide cyber-risk identification and mitigation efforts.",
-      "Investigated emerging threats and attack vectors affecting public-sector IT infrastructure, documenting findings for risk assessment and incident response readiness.",
+      "Researched and analyzed security vulnerabilities across government networks and systems, supporting statewide efforts to identify and mitigate cyber risk.",
+      "Investigated emerging threats and attack vectors affecting public-sector IT infrastructure, documenting findings to support risk assessment and incident response readiness.",
     ],
   },
   {
@@ -310,10 +381,9 @@ export const experience = [
     organization: "Prince Martial Arts",
     dates: "Sep 2024 – Sep 2026",
     description:
-      "Assisted martial arts instruction across skill levels and administered the school’s website and social media accounts.",
+      "Ran the school’s website and social media accounts while helping teach classes for students across skill levels.",
     bullets: [
-      "Assisted classes across skill levels, reinforcing discipline, technique, and safety.",
-      "Administered the school’s website and social media accounts as head of digital operations.",
+      "Ran the school’s website and social media accounts while helping teach classes for students across skill levels.",
     ],
   },
   {
@@ -340,14 +410,12 @@ export const experience = [
   {
     section: "leadership",
     type: "Leadership",
-    title: "President & Founder",
+    title: "Founder & President",
     organization: "Automotive Engineering and Design Club",
     dates: "1 year",
     description:
-      "Led the Automotive Engineering and Design Club as president; founded the club, as shared in my portfolio brief.",
-    bullets: [
-      "President of the Automotive Engineering and Design Club; founded the club.",
-    ],
+      "Founded the Automotive Engineering and Design Club and led it as president for one year.",
+    bullets: ["Founded and led the club for one year."],
   },
   {
     section: "leadership",

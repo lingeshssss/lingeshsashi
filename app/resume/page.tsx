@@ -104,7 +104,15 @@ export default function Resume() {
                   {p.title} · {p.year}
                 </h4>
                 <p>{p.technologies.join(" · ")}</p>
-                <p>{p.built}</p>
+                {p.resume ? (
+                  <ul>
+                    {p.resume.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{p.built}</p>
+                )}
               </article>
             ))}
           </div>

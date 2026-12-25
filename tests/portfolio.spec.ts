@@ -7,6 +7,7 @@ const routes = [
   "/projects",
   "/projects/scarlet",
   "/projects/campus-os",
+  "/projects/internmatch-ai",
   "/projects/marketpilot-ai",
   "/experience",
   "/photography",
@@ -195,10 +196,10 @@ test("résumé facts, credential status, PDF download, and project evidence", as
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.goto("/projects");
-  await expect(page.locator(".project-card")).toHaveCount(3);
+  await expect(page.locator(".project-card")).toHaveCount(4);
   await page.getByRole("button", { name: "AI applications" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(1);
-  await page.locator(".project-card").click();
+  await expect(page.locator(".project-card")).toHaveCount(2);
+  await page.locator(".project-card", { hasText: "MarketPilot" }).click();
   await expect(page).toHaveURL("/projects/marketpilot-ai");
   await expect(
     page.getByRole("heading", { name: "Key features" }),
@@ -754,16 +755,51 @@ test("hero name descenders are not clipped", async ({ page }) => {
   expect(glyph).toBeLessThanOrEqual(mask);
 });
 
+test("site matches the December 2026 résumé", async ({ page }) => {
+  await page.goto("/resume");
+  const sheet = page.locator(".resume-sheet");
+  // Projects in résumé order, each with its résumé bullets.
+  await expect(sheet.locator(".resume-row").nth(2).locator("h4")).toHaveText([
+    "Scarlet · 2026",
+    "InternMatch AI · 2026",
+    "CampusOS · 2026",
+    "MarketPilot AI · 2026",
+  ]);
+  await expect(sheet).toContainText(
+    "Caught 11 real seat openings in its first production week",
+  );
+  await expect(sheet).toContainText("quotes the exact text behind each result");
+  for (const skill of [
+    "JavaScript",
+    "FastAPI",
+    "Docker",
+    "Cloudflare Workers",
+    "Claude Code",
+  ])
+    await expect(sheet).toContainText(skill);
+  await expect(sheet).not.toContainText("Android Studio");
+  await expect(sheet).toContainText(
+    "Ran the school’s website and social media accounts",
+  );
+  await page.goto("/projects/internmatch-ai");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "InternMatch AI",
+  );
+  await expect(page.locator(".detail-body")).toContainText("In development");
+  await expect(page.locator(".detail-body")).toContainText("No public link");
+});
+
 test("project filter transition settles with visible cards", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/projects");
   await page.getByRole("button", { name: "AI applications" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(1);
-  await expect(page.locator(".project-card")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".project-card")).toHaveCount(2);
+  for (const card of await page.locator(".project-card").all())
+    await expect(card).toHaveCSS("opacity", "1");
   await page.getByRole("button", { name: "All" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(3);
+  await expect(page.locator(".project-card")).toHaveCount(4);
   for (const card of await page.locator(".project-card").all())
     await expect(card).toHaveCSS("opacity", "1");
 });
